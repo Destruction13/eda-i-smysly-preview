@@ -49,7 +49,13 @@
       if (paused || !visible || document.hidden || hover || slides.length < 2) return;
       started = performance.now();
       if (fill) { fill.currentTime = interval - remaining; fill.play(); }
-      timer = setTimeout(() => { timer = 0; change(1, false); }, remaining);
+      timer = setTimeout(() => {
+        timer = 0;
+        if (document.hidden || !visible || performance.now() - started - remaining > 650) {
+          remaining = interval;
+          syncClock();
+        } else change(1,false);
+      }, remaining);
     }
 
     function showIndex() {
@@ -100,6 +106,10 @@
         const retreat = last.animate([{transform:'translateX(0) scale(1)'},
           {transform:'translateX(' + (reverse ? 3 : -3) + '%) scale(1.065)'}],timing);
         transitions = [curtain,retreat];
+        if (caption) transitions.push(caption.animate([
+          {clipPath:'inset(0 0 85% 0)',transform:'translateY(4px)'},
+          {clipPath:'inset(0 0 0% 0)',transform:'translateY(0)'}
+        ],{duration:270,easing:'ease-out'}));
         curtain.onfinish = settle;
       }
       remaining = interval;
@@ -146,6 +156,8 @@
       updateHeroPreference = () => { if (reduced.matches) { paused = true; settle(); } syncClock(); };
       updateHeroVisibility = syncClock;
       document.addEventListener('visibilitychange',syncClock);
+      document.addEventListener('freeze',stopClock);
+      document.addEventListener('resume',syncClock);
       window.addEventListener('pagehide',stopClock);
       syncClock();
     }
