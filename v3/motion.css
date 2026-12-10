@@ -1,0 +1,46 @@
+.opening[data-cinema] { isolation:isolate; overflow:clip; }
+.motion-stage {
+  position:sticky; top:0; z-index:0; width:100%;
+  height:100vh; height:100svh; margin-bottom:-100vh; margin-bottom:-100svh;
+  pointer-events:none; overflow:hidden; background:#1b1914;
+}
+.motion-plane,.motion-stage .scene-frame,.motion-glow,.motion-foreground {
+  position:absolute; inset:0; overflow:hidden;
+}
+.motion-stage .scene-frame { z-index:0; }
+.motion-plane:nth-child(1) { z-index:0; }
+.motion-plane:nth-child(2) { z-index:1; }
+.motion-plane:nth-child(3) { z-index:2; }
+.motion-plane .scene-media { transform-origin:55% 60%; }
+.motion-foreground {
+  pointer-events:none;
+  mask-image:linear-gradient(156deg,transparent 56%,#000 68%);
+  -webkit-mask-image:linear-gradient(156deg,transparent 56%,#000 68%);
+}
+.motion-foreground picture,.motion-foreground img { display:block; width:100%; height:100%; }
+.motion-glow {
+  background:radial-gradient(ellipse at 74% 25%,#f0a74c64 0%,#bd702c25 22%,transparent 55%);
+  pointer-events:none;
+}
+.motion-stage .plate-bridge {
+  display:block; position:absolute; z-index:4; left:0; top:0;
+  width:100%; height:100%; transform-origin:50% 50%; pointer-events:none;
+}
+.motion-stage .plate-bridge picture,.motion-stage .plate-bridge img {
+  display:block; width:100%; height:100%; max-width:none; object-fit:fill;
+}
+.opening[data-cinema] > .scene { z-index:1; pointer-events:none; }
+.opening[data-cinema] > .scene .scene-copy { pointer-events:auto; }
+.opening[data-cinema] > .scene .scene-copy[data-copy-away] { pointer-events:none; }
+.motion-alt {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+html[data-scene="table"] body[data-page="home"] .site-header {
+  color:#30291f; background:linear-gradient(180deg,#f5edddf5,#eee2cbed);
+}
+html[data-scene="hall"] body[data-page="home"] .site-header {
+  color:#fff1d8; background:linear-gradient(180deg,#302317f3,#251b13c7 78%,#251b1390);
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening .scene-copy { transform:none!important; opacity:1!important; }
+}
