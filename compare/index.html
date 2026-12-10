@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f0e5"><title>Движение в макете · Еда и Смыслы</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f0e5;color:#2c2524;font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:clamp(18px,4.5vw,64px)}a{color:inherit;text-underline-offset:.2em}.back{font-size:.875rem}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.045em}h1{font-size:clamp(2.7rem,6.5vw,5.6rem);max-width:15ch;margin:.55em 0 .24em}h2{font-size:clamp(1.7rem,3vw,2.4rem);margin:0}.intro{max-width:65ch;margin:0 0 1.65rem}.compare{border-top:1px solid #aaa096;padding:23px 0;display:grid;grid-template-columns:1fr 1.28fr;gap:clamp(12px,4vw,54px)}p{margin:.5em 0}.credits{font-size:.88rem}.video{background:#391b23;margin-bottom:1.5rem}video{display:block;width:100%;height:auto;max-height:70vh}button{margin-top:.25em;padding:8px 11px;background:transparent;color:inherit;border:1px solid #91847b;border-radius:20px;font:inherit;font-size:.86rem;cursor:pointer}a:focus-visible,button:focus-visible{outline:2px solid #843f3e;outline-offset:3px}@media(max-width:690px){main{padding:18px}.compare{grid-template-columns:1fr;gap:8px}.video{margin-inline:-18px}h1{margin-top:.55em}video{max-height:none}}
+</style></head>
+<body><main><a class="back" href="../">← К макету «Еда и Смыслы»</a><h1>Движение в макете</h1><p class="intro">В записи видны три плаката, раскрытие на прокрутке и открытие кейса. По ссылкам ниже можно посмотреть исходные студийные работы.</p>
+<div class="video"><video id="film" controls playsinline preload="metadata" width="960" height="600" src="motion.mp4" aria-label="Запись работы макета «Еда и Смыслы»">Ваш браузер не воспроизводит видео. <a href="motion.mp4">Открыть MP4</a></video></div>
+<section class="compare"><div><h2>Смена плаката</h2><p class="credits">dsgn Interior · Studio Fables. <a href="https://www.awwwards.com/inspiration/homepage-dsgn-interior">Фрагмент Awwwards</a> · <a href="https://dsgninterior.se/">Живой проект</a></p><p class="credits">Akaru · Expertises. <a href="https://www.awwwards.com/inspiration/slider-akaru-2">Архивный Lateral Slider</a> · <a href="https://akaru.fr/expertises/">Текущая версия</a></p></div><div><p>У Studio Fables интерьер входит снизу, и следующий заголовок появляется на стыке изображений. В архивной версии Akaru цветовые поля сменяются за одним титром. В нынешней версии Akaru новые панели входят снизу, а на телефоне идут друг за другом.</p><p>У нас следующий плакат раскрывается справа по наклонной границе за 740 мс. В обратную сторону он входит слева. Шапка и кнопка запроса меню и сметы сохраняют положение.</p><button type="button" data-seek="4.7">00:05 · Смена плаката</button></div></section>
+<section class="compare"><div><h2>Заголовок и подпись</h2><p class="credits"><a href="https://studio-size.com/">Открыть Studio Size</a></p></div><div><p>У Studio Size начало фразы держится на одной строке, а буквы сменяемого слова последовательно проходят за край маски. У нас заголовок «Кейтеринг для событий» можно читать весь цикл. Маска раскрывает короткую подпись формата целиком, например «Кофе-брейк».</p><button type="button" data-seek="5.05">00:05 · Подпись формата</button></div></section>
+<section class="compare"><div><h2>Раскрытие во всю ширину</h2><p class="credits">Non-Linear Studio. <a href="https://non-linear.studio/">Открыть сайт студии</a></p></div><div><p>В портфолио изображение меняет размер по мере движения страницы. В нашем макете графика «О студии» раскрывается от узкого кадра до краёв экрана. Колесо и вертикальный жест сохраняют обычную прокрутку.</p><button type="button" data-seek="8.4">00:08 · Начало прокрутки</button></div></section>
+<section class="compare"><div><h2>Обложка переходит в кейс</h2><p class="credits">Exo Ape · Fluid Glass. <a href="https://www.exoape.com/work">Открыть портфолио</a> · <a href="https://www.exoape.com/work/fluid-glass">Открыть проект</a></p></div><div><p>В портфолио Exo Ape выбранное изображение остаётся ориентиром при входе в проект. У нас тот же рисунок перемещается с карточки в обложку отдельной страницы. Кнопка браузера «Назад» возвращает к выбранному кейсу.</p><button type="button" data-seek="14.1">00:14 · Открытие кейса</button></div></section>
+</main><script>
+const film = document.getElementById('film');
+if (location.protocol === 'file:') document.querySelector('.back').href = '../../site/index.html';
+let localCopy;
+let jump = 0;
+const loaded = () => film.readyState >= 2 ? Promise.resolve() :
+  new Promise(resolve => film.addEventListener('loadeddata',resolve,{once:true}));
+for (const button of document.querySelectorAll('[data-seek]')) {
+  button.addEventListener('click', async () => {
+    const request = ++jump;
+    const time = Number(button.dataset.seek);
+    film.scrollIntoView({block:'center'});
+    film.focus({preventScroll:true});
+    film.play().catch(() => {});
+    await loaded();
+    if (request !== jump) return;
+    if (location.protocol !== 'file:' && (!film.seekable.length || film.seekable.end(0) < time)) {
+      try {
+        localCopy ||= fetch('motion.mp4').then(response => response.blob()).then(blob => URL.createObjectURL(blob));
+        const address = await localCopy;
+        if (request !== jump) return;
+        if (film.src !== address) { film.src = address; film.load(); }
+        await loaded();
+      } catch { return; }
+    }
+    if (request === jump) {
+      film.currentTime = time;
+      film.play().catch(() => {});
+    }
+  });
+}
+</script></body></html>
