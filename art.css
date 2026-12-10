@@ -1,0 +1,8 @@
+.ed-library { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+.ed-art { display:block; position:relative; overflow:hidden; isolation:isolate; }
+.ed-art svg { display:block; width:100%; height:100%; pointer-events:none; }
+.ed-art--fig { background:#491c2c; }
+.ed-art--steam { background:#154443; }
+.ed-art--banquet { background:#233e34; }
+.ed-art--fold { background:#c67c61; }
+.hero-stage .ed-art { position:absolute; inset:0; }
