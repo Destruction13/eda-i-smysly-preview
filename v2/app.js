@@ -180,12 +180,29 @@
     const guests = document.getElementById("guests");
     const now = new Date();
     date.min = [now.getFullYear(), String(now.getMonth()+1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    function validateDate() {
+      const iso = date.value;
+      const day = new Date(iso + "T12:00:00Z");
+      let message = "";
+      if (iso && (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== iso)) {
+        message = "Укажите существующую дату в формате ГГГГ-ММ-ДД.";
+      } else if (iso && iso < date.min) {
+        message = "Выберите сегодняшнюю или будущую дату мероприятия.";
+      }
+      date.setCustomValidity(message);
+      return day;
+    }
+    date.addEventListener("input", validateDate);
+    date.addEventListener("change", validateDate);
+    date.addEventListener("invalid", validateDate);
     undecided.addEventListener("change", () => { venue.disabled = undecided.checked; });
     contact.addEventListener("input", () => contact.setCustomValidity(""));
     form.querySelector("[data-preview]").disabled = false;
     const confirmation = document.querySelector("[data-confirmation]");
     form.addEventListener("submit", event => {
       event.preventDefault();
+      const eventDay = validateDate();
+      if (!date.reportValidity()) return;
       if (!contact.value.trim()) {
         contact.setCustomValidity("Укажите контакт для примера.");
         contact.reportValidity();
@@ -194,7 +211,7 @@
       if (!form.reportValidity()) return;
       const summary = document.querySelector("[data-summary]");
       summary.replaceChildren();
-      const formattedDate = new Intl.DateTimeFormat("ru-RU", {day:"numeric", month:"long", year:"numeric"}).format(new Date(date.value + "T12:00:00"));
+      const formattedDate = new Intl.DateTimeFormat("ru-RU", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(eventDay);
       for (const [name, value] of [
         ["Формат", selection.selectedOptions[0].textContent], ["Дата", formattedDate], ["Гостей", guests.value],
         ["Площадка", undecided.checked ? "Ещё не выбрана" : venue.value.trim() || "Не указана"], ["Контакт", contact.value.trim()]
