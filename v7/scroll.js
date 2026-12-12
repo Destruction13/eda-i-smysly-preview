@@ -1,11 +1,56 @@
-/* Desktop wheel dynamics measured at the reference. Touch and keyboard
-   retain the browser's native scrolling and can interrupt inertia. */
-if (window.gsap && window.ScrollTrigger && window.CustomEase && window.SplitText) {
-  gsap.registerPlugin(ScrollTrigger, CustomEase, SplitText);
-  gsap.ticker.lagSmoothing(0);
-  ScrollTrigger.config({ignoreMobileResize:true});
-}
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+/* ScrollTrigger starts a global ticker and viewport refresh handlers on
+   registration. Keep it off a phone entirely, including touch landscape. */
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+window.StandDesktop = (() => {
+  const breakpoint = window.StandMobile?.query || matchMedia("(max-width:767.98px)");
+  const setups = [], cleanups = [];
+  let loading = false, mounted = false, disabled = false;
+  function mount(setup) {
+    setups.push(setup);
+    if (mounted) cleanups.push(setup());
+  }
+  function release() {
+    mounted = false;
+    while (cleanups.length) cleanups.pop()?.();
+    if (window.ScrollTrigger && !disabled) {
+      ScrollTrigger.disable(true,true);
+      disabled = true;
+    }
+  }
+  function sync() {
+    if (breakpoint.matches) return release();
+    if (loading || mounted || !window.gsap || !window.SplitText || !window.CustomEase) return;
+    if (!window.ScrollTrigger) {
+      loading = true;
+      const script = document.createElement("script");
+      script.src = "vendor/gsap-3.15.0/ScrollTrigger.min.js";
+      script.onload = () => {
+        loading = false;
+        if (!window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ignoreMobileResize:true});
+        sync();
+      };
+      script.onerror = () => { loading = false; };
+      document.head.appendChild(script);
+      return;
+    }
+    if (disabled) ScrollTrigger.enable();
+    disabled = false;
+    mounted = true;
+    for (const setup of setups) cleanups.push(setup());
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }
+  if (window.gsap && window.CustomEase && window.SplitText) {
+    gsap.registerPlugin(CustomEase,SplitText);
+    gsap.ticker.lagSmoothing(0);
+  }
+  if (breakpoint.addEventListener) breakpoint.addEventListener("change",sync);
+  else breakpoint.addListener(sync);
+  sync();
+  return {mount,release,get active(){ return mounted; }};
+})();
 
 function mountWheel() {
   const events = new AbortController();

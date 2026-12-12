@@ -1,6 +1,6 @@
 (() => {
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.CustomEase) return;
-  gsap.registerPlugin(ScrollTrigger,SplitText,CustomEase);
+  if (!window.gsap || !window.SplitText || !window.CustomEase) return;
+  gsap.registerPlugin(SplitText,CustomEase);
   CustomEase.create("sheet-ui",".7,0,.3,1");
   const sheet=document.querySelector(".sheet");
   const header=sheet.querySelector(".sheet__type");
@@ -8,9 +8,13 @@
   const eyebrow=header.querySelector("p");
   const context=gsap.matchMedia();
 
-  context.add("(min-width:768px) and (prefers-reduced-motion:no-preference)",()=>{
-    const shift=()=>-5*Math.min(40,Math.max(20,.02083*innerWidth));
-    gsap.fromTo(header,{y:shift},{y:0,ease:"power1.out",scrollTrigger:{trigger:sheet,start:"top bottom",end:"top top",scrub:true,invalidateOnRefresh:true}});
+  StandDesktop.mount(() => {
+    const desktop = gsap.matchMedia();
+    desktop.add("(min-width:768px) and (prefers-reduced-motion:no-preference)",()=>{
+      const shift=()=>-5*Math.min(40,Math.max(20,.02083*innerWidth));
+      gsap.fromTo(header,{y:shift},{y:0,ease:"power1.out",scrollTrigger:{trigger:sheet,start:"top bottom",end:"top top",scrub:true,invalidateOnRefresh:true}});
+    });
+    return () => desktop.revert();
   });
   context.add("(prefers-reduced-motion:no-preference)",()=>{
     let high, low, active=false;

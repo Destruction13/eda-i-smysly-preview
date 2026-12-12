@@ -1,5 +1,5 @@
 (() => {
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.CustomEase) return;
+  if (!window.gsap || !window.SplitText || !window.CustomEase) return;
   const page = document.getElementById('page');
   const home = document.getElementById('home');
   const service = document.getElementById('service');
@@ -10,11 +10,25 @@
   const title = document.title;
   const templates = new Map([...document.querySelectorAll('template[data-route]')]
     .map(t=>[t.dataset.route,t]));
-  const wheel = mountWheel();
+  let wheel, curtain;
   const events = new AbortController();
   const options = {signal:events.signal};
-  const curtain = mountCurtain();
-  mountOutro();
+  StandDesktop.mount(() => {
+    wheel = mountWheel();
+    curtain = mountCurtain();
+    const removeOutro = mountOutro();
+    return () => {
+      wheel.dispose();
+      curtain.dispose();
+      removeOutro();
+      wheel = curtain = null;
+    };
+  });
+
+  function settleScene() {
+    if (window.StandMobile?.active) StandMobile.settle();
+    else curtain?.settle();
+  }
   const anchors = new Map([...home.querySelectorAll('section[id], address[id]')].map(e=>[e.id,e]));
   const positions = new Map();
   let active, intro, timer, transition, anchorFrame, returnTo;
@@ -106,8 +120,8 @@
   }
 
   function goToY(value) {
-    window.scrollTo({top:value,behavior:'instant'});
-    ScrollTrigger.update();
+    if (Math.abs(window.scrollY-value) > .5) window.scrollTo({top:value,behavior:'instant'});
+    if (StandDesktop.active) ScrollTrigger.update();
   }
 
   function anchorY(route) {
@@ -146,8 +160,8 @@
 
   function refreshScene() {
     if (home.inert || root.dataset.phase !== 'idle') return;
-    ScrollTrigger.refresh();
-    curtain.settle();
+    if (StandDesktop.active) ScrollTrigger.refresh();
+    settleScene();
   }
 
   function render(route, y, animate) {
@@ -164,15 +178,15 @@
       goToY(y ?? 0);
       if (animate) intro = serviceIntro();
     } else {
-      ScrollTrigger.refresh();
+      if (StandDesktop.active) ScrollTrigger.refresh();
       goToY(y ?? anchorY(route));
       // Back navigation should show the exact saved frame without interpolating
       // from the service page scroll position.
-      for (const trigger of ScrollTrigger.getAll()) {
+      for (const trigger of StandDesktop.active ? ScrollTrigger.getAll() : []) {
         const tween = trigger.getTween();
         if (tween) tween.progress(1);
       }
-      curtain.settle();
+      settleScene();
     }
   }
 
@@ -196,7 +210,7 @@
     refreshScene();
   }
   function immediate(route,y) {
-    wheel.stop();
+    wheel?.stop();
     cancelJump();
     stopEffects();
     root.dataset.phase='static';
@@ -233,7 +247,7 @@
   }
   function visit(route, link) {
     if (root.dataset.phase !== 'idle') return;
-    wheel.stop();
+    wheel?.stop();
     cancelJump();
     const y = window.scrollY;
     if (!home.inert && templates.has(route)) {
@@ -286,7 +300,7 @@
         anchorFrame = 0;
         if (scrollY === expected) return;
         goToY(expected);
-        curtain.settle();
+        settleScene();
       });
     }
   }
@@ -307,7 +321,7 @@
   },options);
   window.addEventListener('popstate',restore,options);
   window.addEventListener('pagehide',()=>{
-    wheel.stop();
+    wheel?.stop();
     if (root.dataset.phase !== 'idle') restore();
     else remember();
   },options);
@@ -327,14 +341,15 @@
     refreshScene();
     if (initialAnchor && entryKey === initialEntry && Math.abs(scrollY-originalY) <= 1) {
       goToY(anchorY(active));
-      curtain.settle();
+      settleScene();
     }
   });
   let refreshFrame;
   const refreshLayout = ()=>{
+    if (!StandDesktop.active) return;
     cancelAnimationFrame(refreshFrame);
     refreshFrame = requestAnimationFrame(refreshScene);
   };
   // Changes in text and section height shift the following scenes without a viewport resize.
-  new ResizeObserver(refreshLayout).observe(home);
+  if (window.ResizeObserver) new ResizeObserver(refreshLayout).observe(home);
 })();

@@ -30,7 +30,7 @@
     if (!metrics || !glyphs.length) return;
     curveWidth = Math.max(1, title.offsetWidth);
     curveHeight = Math.max(1, title.offsetHeight);
-    outerFraction = innerWidth <= 767.98 ? .6 : .2;
+    outerFraction = window.StandMobile?.active ? .6 : .2;
     const style = getComputedStyle(glyphs[0]);
     const tracking = parseFloat(style.letterSpacing) || 0;
     metrics.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;

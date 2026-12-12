@@ -1,6 +1,6 @@
 (() => {
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.CustomEase) return;
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  if (!window.gsap || !window.SplitText || !window.CustomEase) return;
+  gsap.registerPlugin(SplitText);
   const scope = document.querySelector(".formats");
   const heading = scope.querySelector("#formats-title");
   const rows = [...scope.querySelectorAll("[data-row]")];
@@ -20,100 +20,73 @@
     });
   }
 
-  const context = gsap.matchMedia();
-  context.add({
-    desktop:"(min-width:768px)",
-    reduced:"(prefers-reduced-motion:reduce)",
-  }, ({ conditions }) => {
-    if (!conditions.desktop) return;
-    fit();
-    const chars = names.map(() => []);
-    const splits = names.map((name, index) => SplitText.create(name, {
-      type:"lines,chars", mask:"lines", linesClass:"name-line", autoSplit:true,
-      onSplit: split => { chars[index] = split.chars; },
-    }));
-    let current = 0;
-    gsap.set(names, {autoAlpha:index => Number(index === current)});
+  StandDesktop.mount(() => {
+    const context = gsap.matchMedia();
+    context.add({
+      desktop:"(min-width:768px)",
+      reduced:"(prefers-reduced-motion:reduce)",
+    }, ({ conditions }) => {
+      if (!conditions.desktop) return;
+      fit();
+      const chars = names.map(() => []);
+      const splits = names.map((name, index) => SplitText.create(name, {
+        type:"lines,chars", mask:"lines", linesClass:"name-line", autoSplit:true,
+        onSplit: split => { chars[index] = split.chars; },
+      }));
+      let current = 0;
+      gsap.set(names, {autoAlpha:index => Number(index === current)});
 
-    function setName(index) {
-      if (current === index) return;
-      const previous = current;
-      current = index;
-      const row = rows[index];
-      centerName.textContent = row.dataset.title;
-      if (detail) detail.textContent = summaries[index] ?? "";
-      link.href = row.dataset.url;
-      link.setAttribute("aria-label", `Перейти на страницу — ${row.dataset.title}`);
+      function setName(index) {
+        if (current === index) return;
+        const previous = current;
+        current = index;
+        const row = rows[index];
+        centerName.textContent = row.dataset.title;
+        if (detail) detail.textContent = summaries[index] ?? "";
+        link.href = row.dataset.url;
+        link.setAttribute("aria-label", `Перейти на страницу — ${row.dataset.title}`);
 
-      gsap.killTweensOf([...names, ...chars.flat()]);
-      if (conditions.reduced) {
-        gsap.set(names, {autoAlpha:i => Number(i === index)});
-        gsap.set(chars.flat(), {yPercent:0});
-        return;
+        gsap.killTweensOf([...names, ...chars.flat()]);
+        if (conditions.reduced) {
+          gsap.set(names, {autoAlpha:i => Number(i === index)});
+          gsap.set(chars.flat(), {yPercent:0});
+          return;
+        }
+        names.forEach((name, i) => { if (i !== index && i !== previous) gsap.set(name, {autoAlpha:0}); });
+        gsap.to(chars[previous], {yPercent:-110,duration:.32,ease:"power2.in",stagger:.006});
+        gsap.to(names[previous], {autoAlpha:0,duration:.32,ease:"power2.in"});
+        gsap.set(names[index], {autoAlpha:1});
+        gsap.fromTo(chars[index], {yPercent:110}, {yPercent:0,duration:.8,ease:"expo.out",stagger:.02,delay:.26});
       }
-      names.forEach((name, i) => { if (i !== index && i !== previous) gsap.set(name, {autoAlpha:0}); });
-      gsap.to(chars[previous], {yPercent:-110,duration:.32,ease:"power2.in",stagger:.006});
-      gsap.to(names[previous], {autoAlpha:0,duration:.32,ease:"power2.in"});
-      gsap.set(names[index], {autoAlpha:1});
-      gsap.fromTo(chars[index], {yPercent:110}, {yPercent:0,duration:.8,ease:"expo.out",stagger:.02,delay:.26});
-    }
 
-    rows.forEach((row, index) => {
-      ScrollTrigger.create({trigger:row,start:"top center",end:"bottom center",onEnter:()=>setName(index),onEnterBack:()=>setName(index)});
-    });
-    gsap.fromTo(pin, {yPercent:0}, {
-      yPercent:()=>(list.offsetHeight - pin.offsetHeight) / pin.offsetHeight * 100,
-      ease:"none",
-      scrollTrigger:{trigger:pin,start:"bottom+=10% bottom",endTrigger:list,end:"bottom bottom-=10%",scrub:conditions.reduced || .5,invalidateOnRefresh:true},
-    });
+      rows.forEach((row, index) => {
+        ScrollTrigger.create({trigger:row,start:"top center",end:"bottom center",onEnter:()=>setName(index),onEnterBack:()=>setName(index)});
+      });
+      gsap.fromTo(pin, {yPercent:0}, {
+        yPercent:()=>(list.offsetHeight - pin.offsetHeight) / pin.offsetHeight * 100,
+        ease:"none",
+        scrollTrigger:{trigger:pin,start:"bottom+=10% bottom",endTrigger:list,end:"bottom bottom-=10%",scrub:conditions.reduced || .5,invalidateOnRefresh:true},
+      });
 
-    if (!conditions.reduced) {
-      for (const tile of scope.querySelectorAll("[data-parallax]")) {
-        gsap.fromTo(tile, {y:()=>-.25 * innerHeight}, {
-          y:()=>.25 * innerHeight,
-          ease:"none",
-          scrollTrigger:{trigger:tile.parentElement,start:()=>`top-=${.1 * innerHeight} bottom`,end:()=>`bottom+=${.1 * innerHeight} top`,scrub:true,invalidateOnRefresh:true},
-        });
+      if (!conditions.reduced) {
+        for (const tile of scope.querySelectorAll("[data-parallax]")) {
+          gsap.fromTo(tile, {y:()=>-.25 * innerHeight}, {
+            y:()=>.25 * innerHeight,
+            ease:"none",
+            scrollTrigger:{trigger:tile.parentElement,start:()=>`top-=${.1 * innerHeight} bottom`,end:()=>`bottom+=${.1 * innerHeight} top`,scrub:true,invalidateOnRefresh:true},
+          });
+        }
       }
-    }
 
-    addEventListener("resize", fit);
-    document.fonts.ready.then(() => {fit();ScrollTrigger.refresh();});
-    return () => {
-      removeEventListener("resize",fit);
-      splits.forEach(split => split.revert());
-      names.forEach(name => name.style.removeProperty("--name-scale"));
-    };
-  });
-
-  context.add("(max-width:767.98px) and (prefers-reduced-motion:no-preference)",() => {
-    if (window.StandMobile?.active) return;
-    const splits = [];
-    rows.forEach(row => {
-      const gallery = row.querySelector(".formats__gallery");
-      const primary = row.querySelector(".formats__tile--left .media");
-      const detailTile = row.querySelector(".formats__tile--right");
-      const secondary = detailTile.querySelector(".media");
-      const title = row.querySelector(".formats__mobile h3");
-      const split = SplitText.create(title,{type:"chars",tag:"span"});
-      splits.push(split);
-
-      gsap.timeline({defaults:{ease:"none"},scrollTrigger:{
-        trigger:gallery,start:"top bottom",end:"bottom top",scrub:true,
-      }})
-        .fromTo(primary,{yPercent:-7},{yPercent:7,duration:1},0)
-        .fromTo(secondary,{yPercent:7},{yPercent:-7,duration:1},0)
-        .fromTo(detailTile,{yPercent:14},{yPercent:-14,duration:1},0);
-      gsap.fromTo(gallery,{clipPath:"inset(0 0 42% 0)"},{
-        clipPath:"inset(0 0 -12% 0)",ease:"power2.out",
-        scrollTrigger:{trigger:gallery,start:"top bottom",end:"top 50%",scrub:true}
-      });
-      gsap.fromTo(split.chars,{opacity:0,yPercent:54},{
-        opacity:1,yPercent:0,duration:.64,ease:"power2.out",stagger:.027,
-        scrollTrigger:{trigger:title,start:"top 99%",end:"top 71%",scrub:true}
-      });
+      addEventListener("resize", fit);
+      document.fonts.ready.then(() => { if (StandDesktop.active) {fit();ScrollTrigger.refresh();} });
+      return () => {
+        removeEventListener("resize",fit);
+        splits.forEach(split => split.revert());
+        names.forEach(name => name.style.removeProperty("--name-scale"));
+      };
     });
-    return () => splits.forEach(s => s.revert());
+    return () => context.revert();
   });
 
   if (reduced.matches) return;

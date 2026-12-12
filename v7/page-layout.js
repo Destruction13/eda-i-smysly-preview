@@ -1,7 +1,7 @@
 /* This file is first in the defer queue. The mobile journey must be usable
    while the desktop animation libraries are still in flight. */
 (() => {
-  const mobile = matchMedia("(max-width:767.98px)");
+  const mobile = matchMedia("(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)");
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   const root = document.documentElement;
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -13,9 +13,35 @@
   const scale = n => "scale(" + n.toFixed(4) + ")";
   const sx = n => "scaleX(" + n.toFixed(4) + ")";
   const active = {passive:true};
+  // Freeze the native small and large viewport units once per width.
+  // Safari's toolbar can change innerHeight while the finger is moving.
+  let lockedWidth = 0;
+  function lockViewport() {
+    if (!mobile.matches) {
+      if (!lockedWidth) return;
+      lockedWidth = 0;
+      for (const unit of ["svh","lvh","vh"]) root.style.removeProperty("--eda-"+unit);
+      return;
+    }
+    const w = innerWidth;
+    if (w === lockedWidth) return;
+    lockedWidth = w;
+    const probe = document.createElement("i");
+    probe.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:100svh;height:100lvh";
+    document.body.appendChild(probe);
+    const box = probe.getBoundingClientRect();
+    probe.remove();
+    const small = (box.width || innerHeight)/100 + "px";
+    const large = (box.height || innerHeight)/100 + "px";
+    root.style.setProperty("--eda-svh",small);
+    root.style.setProperty("--eda-lvh",large);
+    root.style.setProperty("--eda-vh",large);
+  }
+
   const backgrounds = [];
   let controller, routesReady = false, previousY = 0;
   window.StandMobile = {
+    query:mobile,
     get active() { return !!controller; },
     settle() { if (controller) controller.settle(); },
     routesReady() { routesReady = true; },
@@ -51,6 +77,10 @@
 
   function build(quiet) {
     const home = $("#home"), day = $(".screen-day"), intro = $(".day-intro");
+    const stage = $(".hero-live__stage"), hero = $(".hero-live__pin");
+    const facade = $(".facade-zone"), facadeImage = $(".scene__photo");
+    const finale = $(".outro"), dome = $(".outro__dome"), zone = $(".outro__zone");
+    const mark = $(".outro__mark"), cardHeader = $(".day-card__heading");
     const card = $(".day-card"), arc = $(".day-card__arc"), glyphs = Array.from(arc.children);
     const posterFrame = $(".day-card__video"), poster = $(".day-card__poster");
     const copy = all(".day-card__pair [data-card-fade], .day-card__text");
@@ -69,7 +99,7 @@
     const bar = $(".progress span",curtain), cta = $(".format-action a",curtain);
     const fullLink = $(".hit",curtain);
     const cleanup = [];
-    const originals = all(".day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__column, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
+    const originals = all(".hero-live__stage, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__column, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
       .map(node => [node,node.getAttribute("style")]);
     function listen(target,name,fn) {
       target.addEventListener(name,fn,active);
@@ -104,10 +134,13 @@
     }));
     let viewport, width, reelTop, travel, endTop, curtainTop, height, introTop, sectors;
     let currentFrame = -1, currentFormat = -1, lastReel, lastCurtain, lastCard, lastEnd;
-    let raf = 0, lastTime = 0, lastPosition, position, movedAt = 0;
+    let raf = 0, lastPosition;
+    let heroTop, heroTravel, facadeTop, facadeHeight, facadeWidth;
+    let zoneTop, zoneHeight, finaleTop, ctaCenter, curveAtLink, curtainEnd;
+    let lastHero, lastFacade, lastDome, lastMark;
     let resizeNeeded = false, ready = false;
     const prepared = new Set();
-    let preparedFrame = -1, preparedCurtain = false, holdTo = 0, lastCTA = -Infinity;
+    let preparedFrame = -1, preparedCurtain = false;
 
     function prepare(img) {
       if (prepared.has(img)) return;
@@ -122,12 +155,27 @@
       const top = node => node.getBoundingClientRect().top + y;
       viewport = pin.offsetHeight || innerHeight;
       width = window.innerWidth;
+      heroTop = top(hero);
+      heroTravel = Math.max(1,hero.offsetHeight-viewport);
+      facadeTop = top(facade);
+      facadeHeight = facade.offsetHeight;
+      facadeWidth = facadeImage.offsetWidth || width;
       reelTop = top(reels);
       travel = Math.max(1,reels.offsetHeight - pin.offsetHeight);
       endTop = top(end);
       curtainTop = top(curtain);
       height = windowBox.offsetHeight || viewport;
+      curtainEnd = curtainTop + curtain.offsetHeight;
       introTop = top(intro) + card.offsetTop;
+      zoneTop = top(zone);
+      zoneHeight = zone.offsetHeight;
+      finaleTop = top(finale);
+      // The SVG is M0 .75 Q.5 -.75 1 .75. Precompute its height at the
+      // link's centre, so no hit testing or layout reads occur during scroll.
+      const bounds = cta.getBoundingClientRect(), curve = dome.getBoundingClientRect();
+      ctaCenter = bounds.top + bounds.height*.5 - windowBox.getBoundingClientRect().top;
+      const x = (bounds.left + bounds.width*.5 - curve.left) / (curve.width || width);
+      curveAtLink = 3*(x-.5)*(x-.5);
       const introHeight = intro.offsetHeight + "px";
       const w = card.clientWidth;
       const radius = w * .385;
@@ -155,14 +203,61 @@
         });
         scene.active = true;
       }
+      if (card.style.getPropertyValue("--arch-height") !== w*.5 + "px")
+        card.style.setProperty("--arch-height",w*.5 + "px");
       if (day.style.getPropertyValue("--intro-height") !== introHeight)
         day.style.setProperty("--intro-height",introHeight);
       lastCard = lastReel = lastCurtain = lastEnd = undefined;
       shots.forEach(s => { s.last = undefined; });
       labels.forEach(label => { label.last = undefined; });
-      lastCTA = -Infinity;
+      lastHero = lastFacade = lastDome = lastMark = lastPosition = undefined;
       ready = w > 0 && span > 0;
       resizeNeeded = false;
+    }
+
+    function drawOpening(y) {
+      if (quiet) return;
+      const travel = clamp((y-heroTop)/heroTravel);
+      if (lastHero !== travel) {
+        stage.style.transform = travel ? ty(-10*travel) : "";
+        lastHero = travel;
+      }
+      // Match the existing facade opening over the last 38.889% of entry.
+      const progress = clamp(((y+viewport-facadeTop)/facadeHeight-.61111)/.38889);
+      if (lastFacade === progress) return;
+      lastFacade = progress;
+      let a = 0, b = 1;
+      for (let i=0; i<10; i++) {
+        const t = (a+b)/2;
+        const x = 3*t*(1-t)*(.45+.1*t)+t*t*t;
+        if (x < progress) a=t; else b=t;
+      }
+      const t = (progress === 0 || progress === 1) ? progress : (a+b)/2;
+      const remaining = 1-t*t*(3-2*t);
+      const shift = (facadeWidth*.56 - width/2)*remaining;
+      facadeImage.style.transform = remaining ? "translate3d("+shift.toFixed(2)+"px,0,0) " +
+        scale(1-(1-width/facadeWidth)*remaining) : "none";
+    }
+
+    function drawFinale(y) {
+      const curve = quiet ? 1 : .5+.5*clamp((y+viewport-zoneTop)/(viewport+zoneHeight));
+      if (lastDome !== curve) {
+        dome.style.transform = "scaleY("+curve.toFixed(5)+")";
+        lastDome = curve;
+      }
+      const logo = quiet ? 1 : clamp((y+viewport-finaleTop)/(.4*viewport));
+      if (lastMark !== logo) {
+        mark.style.transform = logo < 1 ? scale(.92+.08*logo) : "";
+        mark.style.opacity = (.76+.24*logo).toFixed(3);
+        lastMark = logo;
+      }
+      const pinned = Math.min(Math.max(curtainTop-y,0),curtainEnd-y-height);
+      const center = pinned + ctaCenter;
+      const cover = zoneTop-y+zoneHeight*(.75 + curve*(curveAtLink-.75));
+      const obscured = center < 0 || center > height || center >= cover;
+      const tab = obscured ? -1 : 0;
+      if (cta.tabIndex !== tab) cta.tabIndex = tab;
+      if (obscured && document.activeElement === cta) cta.blur();
     }
 
     function drawCard(y) {
@@ -173,7 +268,7 @@
       const shape = p < .5 ? 2*p*p : 1 - 2*(1-p)*(1-p);
       const fan = ease((p-.095)/.9);
       card.style.transform = scale(.62 + shape*.38);
-      card.style.borderTopLeftRadius = card.style.borderTopRightRadius = (shape*sectors[0].w/2) + "px";
+      cardHeader.style.borderTopLeftRadius = cardHeader.style.borderTopRightRadius = (shape*sectors[0].w/2) + "px";
       // Centre and projected character width grow together, keeping each
       // letter in its own angular sector, including during reverse motion.
       glyphs.forEach((glyph,i) => {
@@ -323,7 +418,10 @@
       });
     }
 
-    function draw(y, eased) {
+    function draw(y) {
+      if (lastPosition === y && !quiet) return;
+      lastPosition = y;
+      drawOpening(y);
       for (const scene of backgrounds) {
         if (!scene.boxes) continue;
         const visible = scene.boxes.some(b => b.bottom > y-220 && b.top < y+viewport+220);
@@ -331,10 +429,11 @@
         scene.active = visible;
       }
       drawCard(y);
-      drawFormats(eased);
-      drawReels(eased);
+      drawFormats(y);
+      drawReels(y);
       drawEnd(y);
-      drawCurtain(eased);
+      drawCurtain(y);
+      drawFinale(y);
       // Stage the next three panels before a fast flick reaches them.
       // Shared image URLs can use the bytes already fetched for Formats.
       if (y >= reelTop - 2.5*viewport && y < endTop + viewport) {
@@ -349,67 +448,29 @@
         preparedCurtain = true;
         curtainImages.forEach(prepare);
       }
-      if (lastCTA === y) return;
-      lastCTA = y;
-      // Only test the actual SVG cut-out during its short overlap.
-      const offset = y-curtainTop;
-      let obscured = offset < -.18*viewport || offset > 2*height+.35*viewport;
-      if (offset > 2*height+.01*viewport && !obscured) {
-        const rect = cta.getBoundingClientRect();
-        const target = document.elementFromPoint(rect.x + rect.width*.5,rect.y + rect.height*.5);
-        obscured = !!(target && target.closest(".outro"));
-      }
-      const tab = obscured ? -1 : 0;
-      if (cta.tabIndex !== tab) cta.tabIndex = tab;
-      if (obscured && document.activeElement === cta) cta.blur();
     }
 
-    function queue() {
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-    function tick(now) {
-      raf = 0;
-      const y = window.scrollY;
-      if (resizeNeeded && root.dataset.phase === "idle") {
-        measure(y);
-        position = lastPosition = y;
-      }
-      const dt = lastTime ? Math.min(64,Math.max(1,now-lastTime)) : 16;
-      const delta = y-lastPosition;
-      if (delta) movedAt = now;
-      // Only the moving art follows with a short time-based response. Scroll
-      // position, gestures, keyboard and anchor handling remain native.
-      if (quiet || Math.abs(delta) > .95*viewport || now-movedAt > 198) {
-        position = y;
-        holdTo = 0;
-      } else {
-        // On a reversal, stop advancing in the old direction while the
-        // finger catches up. If it stops there, finish at the real stop.
-        if (delta) holdTo = delta*(y-position) < 0 ? now+32 : 0;
-        if (now >= holdTo) {
-          position += (y-position)*(1-Math.exp(-dt/49));
-          if (Math.abs(position-y) < .24) position = y;
-        }
-      }
-      lastPosition = y;
-      draw(y,position);
-      if (!quiet && (position !== y || now-movedAt <= 210)) {
-        lastTime = now;
-        queue();
-      } else lastTime = 0;
+    // Scroll is already delivered at a rendering opportunity. Do not start a
+    // second clock, tween between positions, or keep drawing after a stop.
+    function onScroll() {
+      if (!home.hasAttribute("inert")) draw(window.scrollY);
     }
     function settle() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
       const y = window.scrollY;
-      if (root.dataset.phase === "idle") measure(y);
-      position = lastPosition = y;
-      lastTime = holdTo = 0;
-      draw(y,y);
+      if (root.dataset.phase === "idle" && resizeNeeded) measure(y);
+      draw(y);
     }
     function refresh() {
       resizeNeeded = true;
-      queue();
+      if (!raf) raf = requestAnimationFrame(settle);
     }
-    function afterReturn() { refresh(); }
+    function onResize() {
+      if (width === innerWidth) return;
+      lockViewport();
+      refresh();
+    }
     function dispose() {
       cancelAnimationFrame(raf);
       cleanup.reverse().forEach(fn => fn());
@@ -441,28 +502,31 @@
           const t = track.scrollLeft/Math.max(1,track.clientWidth);
           frameNumber(t);
           line.style.transform = sx((1+currentFrame)/(steps+1));
-          queue();
+          if (ready) onScroll();
         };
         listen(track,"scroll",updateSnap);
         updateSnap();
       }
+      resizeNeeded = true;
       settle();
-      listen(window,"scroll",queue);
-      listen(window,"touchmove",queue);
-      listen(window,"touchend",queue);
-      listen(window,"resize",() => { if (width !== window.innerWidth) refresh(); else queue(); });
-      listen(window,"orientationchange",refresh);
-      listen(window,"load",refresh);
-      listen(window,"pageshow",afterReturn);
-      listen(document,"visibilitychange",afterReturn);
+      listen(window,"scroll",onScroll);
+      listen(window,"resize",onResize);
+      listen(window,"pageshow",event => { if (event.persisted) refresh(); });
       if (document.fonts && document.fonts.ready) {
         let alive = true;
         document.fonts.ready.then(() => { if (alive) refresh(); });
         cleanup.push(() => { alive = false; });
       }
       if (typeof ResizeObserver === "function") {
-        const observer = new ResizeObserver(refresh);
-        [home,card,pin,reels,windowBox].forEach(node => observer.observe(node));
+        // Observe actual page content, never the active viewport or toolbar.
+        let prior = home.offsetHeight;
+        const observer = new ResizeObserver(entries => {
+          const value = Math.round(entries[0].contentRect.height);
+          if (value === prior || !value) return;
+          prior = value;
+          refresh();
+        });
+        observer.observe(home);
         cleanup.push(() => observer.disconnect());
       }
       return {settle,dispose,refresh};
@@ -475,6 +539,8 @@
   function configure() {
     if (controller) controller.dispose();
     controller = null;
+    if (mobile.matches) window.StandDesktop?.release();
+    lockViewport();
     if (mobile.matches) controller = build(reduced.matches);
   }
   for (const media of [mobile,reduced]) {

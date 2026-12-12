@@ -1,6 +1,6 @@
 (() => {
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.CustomEase) { if (typeof edaOpening !== "undefined") edaOpening?.finish(); return; }
-  gsap.registerPlugin(ScrollTrigger,SplitText,CustomEase);
+  if (!window.gsap || !window.SplitText || !window.CustomEase) { if (typeof edaOpening !== "undefined") edaOpening?.finish(); return; }
+  gsap.registerPlugin(SplitText,CustomEase);
   CustomEase.create('hero-title','.29,.52,.5,1');
   CustomEase.create('hero-fast','.2,.75,.35,1');
   CustomEase.create('hero-zoom','.7,0,.3,1');
@@ -11,12 +11,15 @@
   const pin = get('pin');
   const stage = get('stage');
   const zoom = get('zoom');
-  const context = gsap.matchMedia();
-  context.add('(prefers-reduced-motion:no-preference)', () => {
-    gsap.to(stage, {
-      y:()=>-.1*innerHeight, ease:'none',
-      scrollTrigger:{trigger:pin,start:'top top',end:'bottom bottom',scrub:true,invalidateOnRefresh:true}
+  StandDesktop.mount(() => {
+    const context = gsap.matchMedia();
+    context.add('(prefers-reduced-motion:no-preference)', () => {
+      gsap.to(stage, {
+        y:()=>-.1*innerHeight, ease:'none',
+        scrollTrigger:{trigger:pin,start:'top top',end:'bottom bottom',scrub:true,invalidateOnRefresh:true}
+      });
     });
+    return () => context.revert();
   });
 
   // Direct links, history restores and reduced motion keep the final lockup.

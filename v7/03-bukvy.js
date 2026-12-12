@@ -1,16 +1,14 @@
 (() => {
   const section = document.querySelector(".pass");
-  const facade = section.querySelector(".facade-zone");
   const frame = section.querySelector(".scene__crop");
   const photo = section.querySelector(".scene__photo");
   const sides = [section.querySelector(".note--left"), section.querySelector(".note--right")];
   const collage = [...document.querySelectorAll(".quote__frame")];
-  const timelineSupported = CSS.supports("animation-timeline: view()");
   const { clamp, onScroll, reduced } = StandMotion;
 
   let desktopTransforms = false;
-  function parallax(y, boxes, vh) {
-    const mobile = innerWidth <= 767.98;
+  function parallax() {
+    const mobile = window.StandMobile?.active;
     if (reduced.matches || mobile) {
       if (desktopTransforms) {
         frame.style.transform = "";
@@ -18,11 +16,6 @@
         sides.forEach(note => { note.style.transform = ""; });
         collage.forEach(card => { card.firstElementChild.style.transform = ""; });
         desktopTransforms = false;
-      }
-      if (mobile && !reduced.matches && !timelineSupported) {
-        const top = boxes ? boxes[0].top - y : facade.getBoundingClientRect().top;
-        if (top <= innerHeight * .4 && !facade.hasAttribute("data-grown")) facade.setAttribute("data-grown", "");
-        if (top > innerHeight * .6) facade.removeAttribute("data-grown");
       }
       return;
     }
@@ -47,7 +40,7 @@
     }
   }
 
-  onScroll(parallax, facade, ...collage);
+  onScroll(parallax);
   if (!window.IntersectionObserver) return;
 
   const group = document.querySelector("[data-reveal-group]");

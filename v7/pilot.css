@@ -1,5 +1,5 @@
 body { background:var(--dark); }
-#page { position:relative; min-height:100lvh; background:var(--cream); overflow:clip; }
+#page { position:relative; min-height:calc(100 * var(--eda-lvh,1lvh)); background:var(--cream); overflow:clip; }
 #page:focus { outline:none; }
 [hidden] { display:none !important; }
 .count__active i {
@@ -7,30 +7,31 @@ body { background:var(--dark); }
   transition:opacity .2s ease-in-out;
 }
 .count__active i.is-active { opacity:1; transition-delay:.2s; }
-@media(prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion:reduce) {
   .count__active i { transition:none; }
 }
 
 /* Only the painted curve shields the page behind it. */
 .outro__dome path { pointer-events:fill; }
 .outro__dome { pointer-events:none; }
-.outro__inside { padding-top:min(5.42vh, var(--space-note)); }
-.outro__mark--company { height:min(34svh, 420px); }
+.outro__inside { padding-top:min(calc(5.42 * var(--eda-vh,1vh)), var(--space-note)); }
+.outro__mark--company { height:min(calc(34 * var(--eda-svh,1svh)), 420px); }
 .outro__copy { min-height:0; }
-.outro__link-slot { margin-top:min(4.5svh, var(--space-note)); }
-.stand-page .site-services { min-height:clamp(84px, 13svh, 180px); }
-@media(max-width:767.98px) {
+.outro__link-slot { margin-top:min(calc(4.5 * var(--eda-svh,1svh)), var(--space-note)); }
+.stand-page .site-services { min-height:clamp(84px, calc(13 * var(--eda-svh,1svh)), 180px); }
+@media (max-width:767.98px),
+       (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) {
   .stand-page .curtain .caption { top:min(58%, calc(70% - 104px)); }
   .stand-page .curtain .titles h2 { font-size:clamp(30px,10.25vw,40px); }
   .stand-page .site-services { min-height:84px; }
-  .outro__mark--company { --company-mark-size:min(72vw, 48svh); height:32svh; }
-  .outro__copy { margin-top:min(6svh,var(--space-caption)); }
+  .outro__mark--company { --company-mark-size:min(72vw, calc(48 * var(--eda-svh,1svh))); height:calc(32 * var(--eda-svh,1svh)); }
+  .outro__copy { margin-top:min(calc(6 * var(--eda-svh,1svh)),var(--space-caption)); }
 }
-@media(max-height:500px) {
+@media (max-height:500px) {
   .stand-page .curtain .caption { top:40%; }
   .stand-page .format-action { bottom:16px; }
   .titles h2 { font-size:min(8vw, 40px); }
-  .outro__mark--company { --company-mark-size:min(72vw, 48svh); }
+  .outro__mark--company { --company-mark-size:min(72vw, calc(48 * var(--eda-svh,1svh))); }
 }
 
 /* Page exit: page and dim shrink behind the cover. The incoming page
@@ -52,7 +53,8 @@ html[data-phase="revealing"] .titles h2, html[data-phase="revealing"] .count__ac
 }
 #contact-details:focus-visible { outline:2px solid currentColor; outline-offset:5px; }
 .service-intro h1 { font-size:clamp(2rem, min(10vw,8.6vw), 6.5rem); }
-@media(max-width:767.98px) {
+@media (max-width:767.98px),
+       (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) {
   .service-intro h1 { font-size:clamp(2rem, 9.85vw, 3.125rem); }
 }
 

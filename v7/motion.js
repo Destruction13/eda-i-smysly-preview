@@ -3,7 +3,7 @@ window.StandMotion = (() => {
   const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 
   function onScroll(render, ...targets) {
-    window.StandMobile?.observe(targets,render);
+    if (targets.length) window.StandMobile?.observe(targets,render);
     let pending = 0;
     function schedule() {
       if (!window.StandMobile?.active && !pending) pending = requestAnimationFrame(update);

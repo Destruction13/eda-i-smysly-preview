@@ -1,5 +1,5 @@
 (() => {
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.CustomEase) return;
+  if (!window.gsap || !window.SplitText || !window.CustomEase) return;
   gsap.registerPlugin(SplitText, CustomEase);
   CustomEase.create("rooms-title", ".29,.52,.5,1");
   CustomEase.create("rooms-copy", ".35,.35,0,1");
