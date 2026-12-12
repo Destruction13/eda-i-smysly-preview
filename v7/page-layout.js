@@ -88,6 +88,7 @@
     const track = $(".day-reels__track"), night = $(".day-night__column");
     const chapters = all(".day-stories__rail > .day-panel:not(.day-full)");
     const panels = chapters.concat(Array.from(night.children));
+    const nightTitle = $(".day-night__text");
     const steps = panels.length - 1;
     const labelIndex = $("[data-frame-index]"), line = $(".day-reels__line span");
     const end = $(".day-end"), logo = $(".day-end__logo"), sink = $(".day-end__sink");
@@ -99,7 +100,12 @@
     const bar = $(".progress span",curtain), cta = $(".format-action a",curtain);
     const fullLink = $(".hit",curtain);
     const cleanup = [];
-    const originals = all(".hero-live__stage, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__column, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
+    if (!quiet) {
+      const images = all(".day-reels img, .curtain .layer img");
+      for (const img of images) img.draggable = false;
+      cleanup.push(() => images.forEach(img => img.removeAttribute("draggable")));
+    }
+    const originals = all(".hero-live__stage, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__text, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
       .map(node => [node,node.getAttribute("style")]);
     function listen(target,name,fn) {
       target.addEventListener(name,fn,active);
@@ -129,9 +135,23 @@
       pictures:all("img",panel),
       items:all(i < chapters.length ? ".day-shot__inner" : "img",panel)
     }));
-    const labels = chapters.concat($(".day-night")).slice(1).map(panel => ({
-      script:$(".day-pair .script",panel), letters:split($(".day-pair .display",panel))
-    }));
+    const labels = chapters.concat($(".day-night")).slice(1).map(panel => {
+      const letters = split($(".day-pair .display",panel));
+      const middle = (letters.length-1)/2;
+      // Opposite letters have identical centre-out timing. Update only the
+      // pairs currently moving, leaving the hidden and settled ones alone.
+      const pairs = [];
+      letters.forEach((letter,j) => {
+        const rank = Math.floor(Math.abs(j-middle));
+        if (!pairs[rank]) pairs[rank] = {
+          delay:.22*rank/Math.max(1,Math.floor(middle)), nodes:[]
+        };
+        pairs[rank].nodes.push(letter);
+      });
+      return {script:$(".day-pair .script",panel), pairs};
+    });
+    const panelOffsets = [];
+    let titleOffset;
     let viewport, width, reelTop, travel, endTop, curtainTop, height, introTop, sectors;
     let currentFrame = -1, currentFormat = -1, lastReel, lastCurtain, lastCard, lastEnd;
     let raf = 0, lastPosition;
@@ -341,28 +361,42 @@
       if (quiet || t === lastReel) return;
       lastReel = t;
       frameNumber(t);
-      track.style.transform = tx(-100*Math.min(t,chapters.length));
-      night.style.transform = tx(-100*Math.max(0,t-chapters.length));
+      track.style.transform = tx(-100*t);
+      const offset = Math.max(0,t-chapters.length);
+      if (titleOffset !== offset) {
+        titleOffset = offset;
+        nightTitle.style.transform = tx(100*offset);
+      }
       line.style.transform = sx((1+t)/(1+steps));
       shots.forEach((shot,i) => {
         const offset = clamp((t-i+1)/2)*10-5;
         if (shot.last === offset) return;
         shot.last = offset;
-        const transform = Math.abs(t-i) >= 1 ? "" : tx(offset);
-        shot.items.forEach(node => { node.style.transform = transform; });
+        const transform = tx(offset);
+        for (const node of shot.items) node.style.transform = transform;
       });
       labels.forEach((label,i) => {
         const u = clamp((t-i-.25)/.7);
         if (u === label.last) return;
         label.last = u;
-        const middle = (label.letters.length - 1)/2;
-        label.letters.forEach((letter,j) => {
-          const delay = .22*(Math.abs(j-middle)-middle%1)/Math.max(1,Math.floor(middle));
-          const value = ease((u*.7-delay)/.4);
-          letter.style.opacity = value.toFixed(3);
-          letter.style.transform = value >= 1 ? "" : ty(32*(1-value));
-        });
-        label.script.style.clipPath = u >= 1 ? "none" : "circle(" + (160*ease(u)).toFixed(2) + "% at 0% 80%)";
+        for (const pair of label.pairs) {
+          const value = ease((u*.7-pair.delay)/.4);
+          if (pair.value === value) continue;
+          pair.value = value;
+          const opacity = value.toFixed(3);
+          const transform = value >= 1 ? "" : ty(32*(1-value));
+          for (const letter of pair.nodes) {
+            if (pair.opacity !== opacity) letter.style.opacity = opacity;
+            if (pair.transform !== transform) letter.style.transform = transform;
+          }
+          pair.opacity = opacity;
+          pair.transform = transform;
+        }
+        const mask = u >= 1 ? "none" : "circle(" + (160*ease(u)).toFixed(2) + "% at 0% 80%)";
+        if (label.mask !== mask) {
+          label.script.style.clipPath = mask;
+          label.mask = mask;
+        }
       });
     }
     function drawEnd(y) {
@@ -398,23 +432,23 @@
       choose(index);
       bar.style.transform = sx(t/range);
       layers.forEach((layer,i) => {
-        const incoming = clamp(i-t);
-        const outgoing = clamp(t-i);
-        const visible = quiet ? i === index : incoming < 1 && outgoing < 1;
-        if (!visible) {
-          if (layer.style.visibility !== "hidden") {
-            layer.style.visibility = "hidden";
-            layer.style.transform = photos[i].style.transform = "";
-          }
+        if (quiet) {
+          layer.style.visibility = i === index ? "visible" : "hidden";
           return;
         }
+        // Keep the crop and photograph in place at either boundary, even
+        // just outside the pin. No surface teardown during a reversal.
+        const position = Math.min(1,Math.max(-1,t-i));
+        const phase = i === 0 ? Math.min(1,p) : position;
+        if (panelOffsets[i] === phase) return;
+        panelOffsets[i] = phase;
+        const incoming = Math.max(0,-position), outgoing = Math.max(0,position);
         // Opposing transforms move the crop boundary a full screen but the
         // photograph itself only 4–8%. Keep a subpixel overlap at the join.
         const edge = incoming*100 - outgoing*99.8;
         const drift = 4*incoming - (i === 0 ? 8 : 4)*outgoing + (i===0 ? 4*clamp(p+1) : 0);
-        layer.style.transform = quiet ? "" : ty(edge);
-        photos[i].style.transform = quiet ? "" : ty(drift - edge/1.2);
-        if (layer.style.visibility !== "visible") layer.style.visibility = "visible";
+        layer.style.transform = ty(edge);
+        photos[i].style.transform = ty(drift - edge/1.2);
       });
     }
 

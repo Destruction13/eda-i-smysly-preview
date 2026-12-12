@@ -126,10 +126,37 @@
   .day-reels.is-tracking .day-reels__pin {
     position:sticky; top:0; width:100%; height:calc(100 * var(--eda-svh,1svh)); overflow:hidden; isolation:isolate;
   }
+  /* Only the stationary box participates in hit testing. The track is
+     presentation only. The browser still owns vertical pan and pinch. */
+  .day-reels.is-tracking .day-reels__pin, .curtain.is-driven .frame {
+    touch-action:pan-y pinch-zoom;
+  }
+  .day-reels.is-tracking .day-reels__pin, .curtain.is-driven .frame, .curtain.is-driven .layer {
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+  }
+  .curtain.is-driven .frame :is(a, button, input, select, textarea, [role="button"]) {
+    -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto;
+  }
+  .curtain.is-driven .frame a { -webkit-user-select:text; user-select:text; }
+  .day-reels.is-tracking .day-reels__track, .curtain.is-driven .layer {
+    pointer-events:none;
+  }
+  .day-reels.is-tracking img, .curtain.is-driven .layer img { -webkit-user-drag:none; }
   .is-tracking .day-reels__track, .is-tracking .day-night__column {
     display:flex; flex-wrap:nowrap; height:100%; gap:0; width:100%;
   }
-  .is-tracking .day-panel, .is-tracking .day-night__shot { flex:0 0 100%; }
+  /* One uninterrupted eight-frame strip. The evening caption follows
+     the viewport over the final three frames, not a second scroller. */
+  .is-tracking .day-panel { flex:0 0 100%; }
+  .is-tracking .day-panel.day-night { flex-basis:300%; }
+  .is-tracking .day-night__text {
+    display:block; position:absolute; inset:0 auto 0 0; width:calc(100% / 3); z-index:2;
+  }
+  .is-tracking .day-night__shot { flex:0 0 calc(100% / 3); }
+  .day-reels.is-tracking .day-shot, .day-reels.is-tracking .day-night__shot {
+    overflow:clip; contain:paint;
+  }
+  .day-reels.is-tracking .day-night__frame { overscroll-behavior:auto; scroll-padding:0; }
   .is-tracking .day-night__frame, .is-tracking .day-night { height:calc(100 * var(--eda-svh,1svh)); }
   .is-tracking .day-reels__heading {
     display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:12px;
