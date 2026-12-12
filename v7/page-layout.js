@@ -79,6 +79,7 @@
     const home = $("#home"), day = $(".screen-day"), intro = $(".day-intro");
     const stage = $(".hero-live__inner"), hero = $(".hero-live__pin");
     const facade = $(".facade-zone"), facadeImage = $(".scene__photo");
+    const exploreZone = $(".explore-zone"), exploreTitle = $(".explore__title");
     const finale = $(".outro"), dome = $(".outro__dome"), zone = $(".outro__zone");
     const mark = $(".outro__mark"), cardHeader = $(".day-card__heading");
     const card = $(".day-card"), arc = $(".day-card__arc"), glyphs = Array.from(arc.children);
@@ -99,8 +100,9 @@
     const bar = $(".progress span",curtain), cta = $(".format-action a",curtain);
     const fullLink = $(".hit",curtain);
     const cleanup = [];
-    let cap;
+    let cap, exploreNear = false;
     if (!quiet) {
+      cleanup.push(() => exploreZone.classList.remove("is-near"));
       // A circular corner is a fixed quarter disc scaled from its outside
       // corner. Fill the space between the two discs with two rectangles.
       // No border-radius or layout change at scroll time.
@@ -179,6 +181,33 @@
       // WebKit can block a scroll frame when explicitly decoding a large photo.
       img.decoding = "async";
       img.loading = "eager";
+    }
+    // Leave the opening image alone during initial loading. After load, give
+    // the browser a head start on each upper gallery just once per mount.
+    function watchGalleries() {
+      if (typeof IntersectionObserver !== "function") return;
+      let observer;
+      function start() {
+        const margin = Math.ceil((viewport || innerHeight)*2.75);
+        observer = new IntersectionObserver(entries => {
+          if (!observer) return;
+          for (const {target,isIntersecting} of entries) {
+            if (!isIntersecting) continue;
+            const images = target === poster ? [poster] : all("img",target);
+            images.forEach(prepare);
+            observer.unobserve(target);
+          }
+        }, {rootMargin:margin+"px 0px"});
+        const galleries = [$(".quote"),$(".explore__zoom"),...rows.map(row => row.gallery),$(".photos"),poster];
+        for (const gallery of galleries) if (gallery) observer.observe(gallery);
+      }
+      if (document.readyState === "complete") start();
+      else window.addEventListener("load",start,{once:true});
+      cleanup.push(() => {
+        window.removeEventListener("load",start);
+        observer?.disconnect();
+        observer = null;
+      });
     }
     // Bind only the main axes. Native CSS follows root scroll directly.
     // The fallback uses the same measured pixel ranges without a ticker.
@@ -438,7 +467,9 @@
       if (!nativeScroll) line.style.transform = sx((1+t)/(1+steps));
       shots.forEach((shot,i) => {
         const offset = clamp((t-i+1)/2)*10-5;
-        const near = Math.abs(t-i) < 1.4;
+        // Keep a recently seen photo ready for a quick reversal, without
+        // starting parallax on additional incoming panels.
+        const near = Math.abs(t-i) < (shot.near ? 2.4 : 1.4);
         if (nativeScroll && shot.near !== near) {
           for (const node of shot.items) node.classList.toggle("in-view",near);
           shot.near = near;
@@ -530,6 +561,10 @@
       for (const scene of backgrounds) {
         if (!scene.boxes) continue;
         const visible = scene.boxes.some(b => b.bottom > y-220 && b.top < y+viewport+220);
+        if (!quiet && scene.targets[0] === exploreTitle && exploreNear !== visible) {
+          exploreNear = visible;
+          exploreZone.classList.toggle("is-near",visible);
+        }
         if (visible || scene.active) scene.render(y,scene.boxes,viewport);
         scene.active = visible;
       }
@@ -623,6 +658,7 @@
       }
       resizeNeeded = true;
       settle();
+      watchGalleries();
       listen(window,"scroll",onScroll);
       listen(window,"resize",onResize);
       listen(window,"pageshow",event => { if (event.persisted) refresh(); });

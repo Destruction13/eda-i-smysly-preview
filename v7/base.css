@@ -1,4 +1,3 @@
-@import url("fonts.css");
 :root{--cream:#f3ece2;--dark:#16110e;--rust:#b8664c;--green:#1d382f;--gold:#d3a762;background:var(--cream);color:var(--dark);font-family:"Golos Text",Arial,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}

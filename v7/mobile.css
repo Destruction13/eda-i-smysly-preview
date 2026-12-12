@@ -7,6 +7,12 @@
 }
 @media (max-width:767.98px),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) {
+  /* Reserve the final line boxes while the Cyrillic fonts load. */
+  .stand-page .quote__accent { min-block-size:1.15em; }
+  .stand-page .day-card__pair .script { line-height:1.26; }
+  .stand-page .day-card__pair .display { line-height:1.5; }
+  .stand-page .formats__mobile .format-summary { max-width:20em; }
+
   /* Two photographs frame each name. The small shot travels against the large one. */
   .stand-page .formats { padding:clamp(38px,calc(7 * var(--eda-svh,1svh)),72px) var(--page-gutter); }
   .stand-page #formats-title {
@@ -119,6 +125,10 @@
   .stand-page .outro__mark--company > span ~ span { display:none; }
 }
 
+@media (max-width:21rem) {
+  .formats__row:last-child .format-summary { min-block-size:3lh; }
+}
+
 @media (max-width:640px) and (max-aspect-ratio:13/20) {
   /* The portrait crop starts at 70% of the removed width. Keep the original
      67% framing in Drinks by returning 42 source pixels per 2133px of height. */
@@ -129,6 +139,10 @@
 
 @media (max-width:767.98px) and (prefers-reduced-motion:no-preference),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  .explore-zone.is-near .explore-zone__dome,
+  .explore-zone.is-near + .explore :is(.explore__glyph, .explore__zoom, .explore__arch) {
+    will-change:transform;
+  }
   .stand-page .formats__gallery .media { inset:-9% 0; }
   .day-reels.is-tracking { height:calc(calc(100 * var(--eda-svh,1svh)) + 7 * clamp(295px,calc(54 * var(--eda-svh,1svh)),510px) + calc(22 * var(--eda-svh,1svh))); }
   .day-reels.is-tracking .day-reels__pin {

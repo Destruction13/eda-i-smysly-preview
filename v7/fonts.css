@@ -1,27 +1,31 @@
 @font-face {
   font-family: Literata;
-  src: url("fonts/literata.ttf") format("truetype");
+  src: url("fonts/literata.woff2") format("woff2"),
+       url("fonts/literata.ttf") format("truetype");
   font-style: normal;
-  font-weight: 200 900;
+  font-weight: 200 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Golos Text";
-  src: url("fonts/golostext.ttf") format("truetype");
+  src: url("fonts/golostext.woff2") format("woff2"),
+       url("fonts/golostext.ttf") format("truetype");
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Pinyon Script";
-  src: url("fonts/pinyonscript.ttf") format("truetype");
+  src: url("fonts/pinyonscript.woff2") format("woff2"),
+       url("fonts/pinyonscript.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Great Vibes";
-  src: url("fonts/greatvibes.ttf") format("truetype");
+  src: url("fonts/greatvibes.woff2") format("woff2"),
+       url("fonts/greatvibes.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -29,22 +33,25 @@
 }
 @font-face {
   font-family: "Asap Condensed";
-  src: url("fonts/asapcondensed.ttf") format("truetype");
+  src: url("fonts/asapcondensed.woff2") format("woff2"),
+       url("fonts/asapcondensed.ttf") format("truetype");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "Roboto Condensed";
-  src: url("fonts/robotocondensed.ttf") format("truetype");
+  src: url("fonts/robotocondensed.woff2") format("woff2"),
+       url("fonts/robotocondensed.ttf") format("truetype");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 900;
   font-display: swap;
   unicode-range: U+0400-052F, U+1C80-1C8F, U+2DE0-2DFF, U+A640-A69F;
 }
 @font-face {
   font-family: Italiana;
-  src: url("fonts/italiana.ttf") format("truetype");
+  src: url("fonts/italiana.woff2") format("woff2"),
+       url("fonts/italiana.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;

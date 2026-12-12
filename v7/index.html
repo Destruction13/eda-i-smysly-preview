@@ -34,9 +34,12 @@ const edaOpening = (() => {
   return {mode, finish, signal:controller.signal};
 })();
 </script>
-<link rel="preload" href="page-layout.js?v=12" as="script" fetchpriority="high">
-<link rel="preload" href="company-media/display/gallery-01.jpg" as="image" media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)">
-<link rel="stylesheet" href="base.css">
+<link rel="preload" href="page-layout.js?v=13" as="script" fetchpriority="high">
+<link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="company-media/logo-mark.png" as="image" fetchpriority="high">
+<link rel="stylesheet" href="fonts.css?v=13">
+<link rel="stylesheet" href="base.css?v=13">
 <link rel="stylesheet" href="01-hero.css">
 <link rel="stylesheet" href="06-day.css">
 <link rel="stylesheet" href="07-night.css">
@@ -258,8 +261,8 @@ const edaOpening = (() => {
 <link rel="stylesheet" href="page-layout.css">
 <link rel="stylesheet" href="service.css">
 <link rel="stylesheet" href="pilot.css">
-<link rel="stylesheet" href="mobile.css?v=12">
-<script src="page-layout.js?v=12" defer fetchpriority="high"></script>
+<link rel="stylesheet" href="mobile.css?v=13">
+<script src="page-layout.js?v=13" defer fetchpriority="high"></script>
 <script src="vendor/gsap-3.15.0/gsap.min.js" defer></script>
 <script src="vendor/gsap-3.15.0/SplitText.min.js" defer></script>
 <script src="vendor/gsap-3.15.0/CustomEase.min.js" defer></script>
@@ -299,7 +302,7 @@ const edaOpening = (() => {
       </div>
       <div class="hero-live__content">
         <h1 class="hero-live__lockup" aria-label="Еда и смыслы — Премиальный кейтеринг">
-          <span class="hero-live__mark" data-logo-slot aria-hidden="true"><img class="company-logo" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span>
+          <span class="hero-live__mark" data-logo-slot aria-hidden="true"><img class="company-logo" fetchpriority="high" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span>
           <span class="hero-live__word" aria-hidden="true"><span class="hero-live__name">Еда и смыслы</span></span>
           <span class="hero-live__sub" aria-hidden="true"><span class="hero-live__subtext">Премиальный кейтеринг</span></span>
         </h1>
@@ -316,7 +319,7 @@ const edaOpening = (() => {
 <section class="pass" id="letters" aria-label="Боковые подписи">
   <div class="facade-zone">
     <div class="scene">
-      <div class="scene__crop"><div class="scene__photo media" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></div></div>
+      <div class="scene__crop"><div class="scene__photo media" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></div></div>
       <aside class="note note--left"><small data-note>Форматы</small><p class="display"><span data-note>БАНКЕТЫ</span><br><span data-note>ФУРШЕТЫ</span><br><span data-note>КОРПОРАТИВЫ</span></p></aside>
       <aside class="note note--right"><small data-note>Еда и смыслы</small><p class="display"><span data-note>ПРЕМИАЛЬНЫЙ</span><br><span data-note>КЕЙТЕРИНГ</span></p></aside>
     </div>
@@ -353,7 +356,7 @@ const edaOpening = (() => {
   <div class="explore__wrap">
     <div class="explore__rise">
       <div class="explore__grid">
-        <figure class="explore__arch"><div class="media explore__zoom" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="eager" decoding="sync"></div></figure>
+        <figure class="explore__arch"><div class="media explore__zoom" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="lazy" decoding="async"></div></figure>
       </div>
     </div>
   </div>
@@ -378,22 +381,22 @@ const edaOpening = (() => {
   </div>
   <article class="formats__row formats__columns" data-row data-title="Банкеты" data-url="#bankety">
     <div class="formats__gallery">
-    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#694633" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/display/gallery-11.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
-    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#374938" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="eager" decoding="async"></div></div>
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#694633" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/display/gallery-11.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#374938" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="lazy" decoding="async"></div></div>
     </div>
     <div class="formats__mobile"><h3>Банкеты</h3><p class="format-summary">Авторское меню, сервировка и менеджер для свадеб и юбилеев.</p><a href="#bankety" aria-label="Перейти на страницу — Банкеты">Подробнее <span aria-hidden="true">→</span></a></div>
   </article>
   <article class="formats__row formats__columns" data-row data-title="Фуршеты" data-url="#furshety">
     <div class="formats__gallery">
-    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#79493e" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20) and (prefers-reduced-motion:no-preference)" srcset="company-media/retina/gallery-05.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
-    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#533a2f" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="eager" decoding="async"></div></div>
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#79493e" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20) and (prefers-reduced-motion:no-preference)" srcset="company-media/retina/gallery-05.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="lazy" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#533a2f" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div>
     </div>
     <div class="formats__mobile"><h3>Фуршеты</h3><p class="format-summary">Фуршетная линия или набор закусок с сервировкой и обслуживанием.</p><a href="#furshety" aria-label="Перейти на страницу — Фуршеты">Подробнее <span aria-hidden="true">→</span></a></div>
   </article>
   <article class="formats__row formats__columns" data-row data-title="Корпоративы" data-url="#korporativy">
     <div class="formats__gallery">
-    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#354634" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-01.jpg" alt="" loading="eager" decoding="async"></div></div>
-    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#714939" data-parallax aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/display/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#354634" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-01.jpg" alt="" loading="lazy" decoding="async"></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#714939" data-parallax aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/display/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div>
     </div>
     <div class="formats__mobile"><h3>Корпоративы</h3><p class="format-summary">Подбираем меню и подачу под формат события и согласуем работу команды.</p><a href="#korporativy" aria-label="Перейти на страницу — Корпоративы">Подробнее <span aria-hidden="true">→</span></a></div>
   </article>
@@ -403,8 +406,8 @@ const edaOpening = (() => {
 <section class="photos" aria-labelledby="photos-title">
   <h2 class="display" id="photos-title">Фотографии</h2>
   <div class="photos__grid">
-    <div class="media photos__wide"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="Закуски на фуршетной линии" loading="eager" decoding="async"></div>
-    <div class="media photos__detail"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="Сервированный стол с красными свечами" loading="eager" decoding="async"></div>
+    <div class="media photos__wide"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="Закуски на фуршетной линии" loading="lazy" decoding="async"></div>
+    <div class="media photos__detail"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="Сервированный стол с красными свечами" loading="lazy" decoding="async"></div>
   </div>
 </section>
 <section class="screen-day" id="day" aria-label="Горизонтальный проход и Night">
@@ -414,7 +417,7 @@ const edaOpening = (() => {
   <div class="day-card">
     <h2 class="day-card__heading display" aria-label="Событие"><span class="day-card__arc" aria-hidden="true"><span>С</span><span>О</span><span>Б</span><span>Ы</span><span>Т</span><span>И</span><span>Е</span></span></h2>
     <div class="day-card__media">
-      <div class="day-card__video media" aria-hidden="true"><span>ВИДЕО</span><img class="day-card__poster" src="company-media/display/about.jpg" alt="" loading="eager" decoding="async"></div>
+      <div class="day-card__video media" aria-hidden="true"><span>ВИДЕО</span><img class="day-card__poster" src="company-media/display/about.jpg" alt="" loading="lazy" decoding="async"></div>
       <div class="day-card__pair" aria-hidden="true"><span class="script" data-card-fade>Еда и</span><span class="display" data-card-fade>СМЫСЛЫ</span></div>
     </div>
     <p class="day-card__text">Премиальный кейтеринг</p>
@@ -458,7 +461,7 @@ const edaOpening = (() => {
 <article class="day-panel day-end">
   <div class="day-shot day-shot--fill" data-night-last aria-hidden="true"><div class="day-shot__inner"><div class="media day-end__sink" data-night-sink><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/retina/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
   <div class="day-end__shade" aria-hidden="true"></div>
-  <h2 class="day-end__logo"><img class="company-logo" src="company-media/logo-mark.png" alt="Еда и смыслы" width="1921" height="1081" loading="eager" decoding="sync"></h2>
+  <h2 class="day-end__logo"><img class="company-logo" src="company-media/logo-mark.png" alt="Еда и смыслы" width="1921" height="1081" loading="eager" decoding="async"></h2>
   <h2 class="day-pair day-end__pair"><span class="display" data-reveal="title">ЕДА И</span><span class="script" data-reveal="script">смыслы</span></h2>
   <div class="day-end__foot"><span data-reveal="fade"><a class="night__cta" href="#contact-details">Записаться <span aria-hidden="true">→</span></a></span></div>
 </article>
