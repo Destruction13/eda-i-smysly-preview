@@ -154,7 +154,7 @@
     let titleOffset;
     let viewport, width, reelTop, travel, endTop, curtainTop, height, introTop, sectors;
     let currentFrame = -1, currentFormat = -1, lastReel, lastCurtain, lastCard, lastEnd;
-    let raf = 0, lastPosition;
+    let raf = 0, lastPosition, scrollEpoch = 0;
     let heroTop, heroTravel, facadeTop, facadeHeight, facadeWidth;
     let zoneTop, zoneHeight, finaleTop, ctaCenter, curveAtLink, curtainEnd;
     let lastHero, lastFacade, lastDome, lastMark;
@@ -169,6 +169,109 @@
       img.decoding = "async";
       img.loading = "eager";
     }
+    // Only the first three frames. One cover crop per idle slot; scrolling
+    // continues to move the original wrappers, never a drawing surface.
+    function prepareStrip() {
+      const images = shots.slice(0,3).flatMap(shot => shot.pictures);
+      let jobs = [], timer = 0, idle = 0, batchWidth = 0, pixels = 0;
+      function release(job) {
+        const {img,canvas} = job;
+        if (!canvas) return;
+        img.parentElement.classList.remove("has-crop");
+        canvas.remove();
+        pixels -= canvas.width*canvas.height;
+        canvas.width = canvas.height = 0;
+        job.canvas = null;
+      }
+      function clear() {
+        clearTimeout(timer);
+        if (idle) cancelIdleCallback(idle);
+        jobs.forEach(release);
+        jobs = [];
+        timer = idle = batchWidth = pixels = 0;
+      }
+      function crop(job) {
+        const {img,w,h} = job;
+        const sw = img.naturalWidth, sh = img.naturalHeight;
+        if (!sw || !sh || !w || !h) return;
+        // Limit to the source pixels inside the visible crop, 1.4 MP each
+        // and at most 24 MiB of RGBA pixels for all six surfaces together.
+        const cover = Math.min(sw/w,sh/h);
+        const density = Math.min(3,devicePixelRatio || 1,cover);
+        const cw = Math.floor(w*density), ch = Math.floor(h*density);
+        // Keep the original image instead of stretching a low-budget crop.
+        if (Math.min(cw,ch) < 48 || cw*ch > Math.min(1400000,6*1024*1024-pixels)) return;
+        const canvas = job.canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        pixels += canvas.width*canvas.height;
+        try {
+          const ctx = canvas.getContext("2d",{alpha:false});
+          if (!ctx) return release(job);
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img,(sw-w*cover)/2,(sh-h*cover)/2,w*cover,h*cover,0,0,canvas.width,canvas.height);
+          if (ctx.isContextLost?.()) return release(job);
+          canvas.setAttribute("aria-hidden","true");
+          canvas.addEventListener("contextlost",() => release(job),{once:true});
+          img.before(canvas);
+          img.parentElement.classList.add("has-crop");
+        } catch { release(job); }
+      }
+      function schedule() {
+        if (timer || idle || document.hidden || !jobs.some(j => !j.done && j.img.complete)) return;
+        // A reversal can return to the same scrollY within one idle slot.
+        const epoch = scrollEpoch;
+        const run = () => {
+          idle = 0;
+          if (document.hidden) return;
+          const job = jobs.find(j => !j.done && j.img.complete);
+          if (job && epoch === scrollEpoch && root.dataset.phase === "idle") {
+            job.done = true;
+            crop(job);
+          }
+          schedule();
+        };
+        timer = setTimeout(() => {
+          timer = 0;
+          if (window.requestIdleCallback && window.cancelIdleCallback) idle = requestIdleCallback(run);
+          else run();
+        },64);
+      }
+      images.forEach(img => { listen(img,"load",schedule); prepare(img); });
+      listen(window,"load",refresh);
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver(entries => {
+          if (entries.some(({target,contentRect}) => {
+            const job = jobs.find(j => j.img.parentElement === target);
+            return !job || job.w !== Math.round(contentRect.width) || job.h !== Math.round(contentRect.height);
+          })) refresh();
+        });
+        images.forEach(img => observer.observe(img.parentElement));
+        cleanup.push(() => observer.disconnect());
+      }
+      listen(window,"pagehide",clear);
+      listen(document,"visibilitychange",() => document.hidden ? clear() : refresh());
+      cleanup.push(clear);
+      return () => {
+        if (document.hidden) return;
+        // Read layout boxes only at measurement time. Ignore pre-stylesheet
+        // placeholders and transforms from the page entrance animation.
+        const next = images.map(img => ({
+          img,w:img.parentElement.offsetWidth,h:img.parentElement.offsetHeight
+        }));
+        if (batchWidth === width && next.every(({w,h},i) => jobs[i]?.w === w && jobs[i]?.h === h)) return;
+        clear();
+        if (next.some(({w,h}) => Math.min(w,h) < 40) ||
+            Math.abs(next[0].h-viewport) > 1 ||
+            Math.abs(next[1].h+next[2].h+4-viewport) > 2 ||
+            Math.abs(next[4].h+next[5].h+4-viewport) > 2) return;
+        jobs = next;
+        batchWidth = width;
+        schedule();
+      };
+    }
+    const sizeStrip = quiet ? null : prepareStrip();
+
     function measure(y) {
       // Only stable layout measurements here. A Safari toolbar resize does
       // not move the stops or recalculate the letters.
@@ -223,6 +326,7 @@
         });
         scene.active = true;
       }
+      sizeStrip?.();
       if (card.style.getPropertyValue("--arch-height") !== w*.5 + "px")
         card.style.setProperty("--arch-height",w*.5 + "px");
       if (day.style.getPropertyValue("--intro-height") !== introHeight)
@@ -324,7 +428,7 @@
         row.letters.forEach((char,i) => {
           const value = ease((u*(.64+.027*(row.letters.length-1))-.027*i)/.64);
           char.style.opacity = value.toFixed(3);
-          char.style.transform = ty(54*(1-value));
+          char.style.transform = value === 1 ? "" : ty(54*(1-value));
         });
       });
     }
@@ -384,7 +488,7 @@
           if (pair.value === value) continue;
           pair.value = value;
           const opacity = value.toFixed(3);
-          const transform = value >= 1 ? "" : ty(32*(1-value));
+          const transform = value === 0 || value >= 1 ? "" : ty(32*(1-value));
           for (const letter of pair.nodes) {
             if (pair.opacity !== opacity) letter.style.opacity = opacity;
             if (pair.transform !== transform) letter.style.transform = transform;
@@ -487,6 +591,7 @@
     // Scroll is already delivered at a rendering opportunity. Do not start a
     // second clock, tween between positions, or keep drawing after a stop.
     function onScroll() {
+      scrollEpoch++;
       if (!home.hasAttribute("inert")) draw(window.scrollY);
     }
     function settle() {
