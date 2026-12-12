@@ -1,0 +1,170 @@
+/* Wrappers do not participate in the original desktop grids and flex track. */
+.formats__gallery, .day-reels, .day-reels__pin, .day-reels__track { display:contents; }
+.day-reels__heading, .day-end__logo { display:none; }
+.sharp-photo { display:contents; }
+.stand-page .media > .sharp-photo > .company-photo {
+  width:100%; height:100%; position:absolute; inset:0; display:block; object-fit:cover;
+}
+@media (max-width:767.98px) {
+  /* Two photographs frame each name. The small shot travels against the large one. */
+  .stand-page .formats { padding:clamp(38px,7svh,72px) var(--page-gutter); }
+  .stand-page #formats-title {
+    text-align:left; font-size:clamp(42px,12vw,66px); line-height:1;
+    padding:0; margin-bottom:clamp(22px,4svh,38px);
+  }
+  .stand-page .formats__rows { gap:clamp(42px,8svh,82px); }
+  .stand-page .formats__row { position:relative; display:block; padding:0; }
+  .formats__gallery {
+    display:block; position:relative; height:clamp(224px,min(50svh,114vw),560px);
+    margin-bottom:clamp(18px,3.8svh,32px);
+  }
+  .formats__gallery .formats__tile {
+    position:absolute; display:block; aspect-ratio:auto; overflow:hidden;
+  }
+  .formats__gallery .formats__tile--left { inset:0 auto auto 0; width:76%; height:91%; }
+  .formats__gallery .formats__tile--right {
+    inset:auto 0 0 auto; width:42%; height:48%;
+    box-shadow:0 0 0 clamp(5px,1.5vw,9px) #e8dfd1;
+  }
+  .formats__row:nth-of-type(even) .formats__tile--left { left:auto; right:0; }
+  .formats__row:nth-of-type(even) .formats__tile--right { left:0; right:auto; }
+  .stand-page .formats__mobile { display:block; padding:0; }
+  .stand-page .formats__mobile h3 {
+    font:300 clamp(32px,10.75vw,62px)/1.2 Literata,Georgia,serif;
+    letter-spacing:-.04em; padding-bottom:.1em;
+  }
+  .formats__mobile .format-summary {
+    font-size:clamp(.95rem,3.9vw,1.1rem); line-height:1.45; margin:.48em 0 .22em; text-wrap:pretty;
+  }
+  .formats__mobile a {
+    display:inline-flex; min-height:44px; align-items:center; gap:12px; font-size:1rem;
+    color:var(--green); text-underline-offset:.25em;
+  }
+  .formats__mobile a::after { content:""; position:absolute; inset:0; z-index:1; }
+  .formats__mobile a:focus-visible::after { outline:2px solid; outline-offset:6px; }
+  .formats__mobile a:active { color:#792d20; }
+
+  /* Static vertical flow is the baseline. Only the motion-enabled track is sticky. */
+  .day-reels, .day-reels__pin, .day-reels__track { display:block; position:relative; }
+  .day-reels { background:var(--dark); color:var(--cream); }
+  .day-reels .day-stories__title {
+    position:absolute; display:block; height:1px; width:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  .day-reels .day-stories__rail .day-full { display:none; }
+  .day-reels__track .day-panel {
+    display:block; position:relative; padding:0; min-height:0;
+    height:100svh; width:100%; overflow:hidden; color:var(--cream); background:var(--dark);
+  }
+  .day-reels .day-breakfast__content, .day-reels .day-bar__media {
+    position:absolute; inset:0; display:block;
+  }
+  .day-reels .day-shot, .day-reels .day-bar__media .day-shot:nth-child(n) {
+    position:absolute; margin:0; aspect-ratio:auto;
+  }
+  .day-reels .day-shot--breakfast { inset:0; }
+  .day-reels .day-collage__a { inset:0 0 39% 0; }
+  .day-reels .day-collage__b { inset:calc(61% + 4px) calc(48% + 2px) 0 0; }
+  .day-reels .day-collage__c { inset:calc(61% + 4px) 0 0 calc(52% + 2px); }
+  .day-reels .day-afternoon__a { inset:0 0 49% 0; }
+  .day-reels .day-afternoon__b { inset:calc(51% + 4px) 0 0 0; }
+  .day-reels .day-bar__media .day-shot:nth-child(1) { inset:0 calc(60% + 2px) calc(62% + 2px) 0; }
+  .day-reels .day-bar__media .day-shot:nth-child(2) { inset:0 0 0 calc(40% + 2px); }
+  .day-reels .day-bar__media .day-shot:nth-child(3) { inset:calc(38% + 2px) calc(60% + 2px) 0 0; }
+  .day-reels .day-pair {
+    position:absolute; bottom:calc(9svh + env(safe-area-inset-bottom)); left:var(--page-gutter);
+    right:var(--page-gutter); align-items:flex-start; z-index:2; text-align:left;
+  }
+  .day-reels .day-pair .display {
+    font-size:clamp(26px,min(10vw,8svh),60px); line-height:1.12; letter-spacing:-.025em;
+  }
+  .day-reels .day-pair .script {
+    font-size:clamp(40px,min(15.7vw,12svh),84px); position:relative; z-index:1;
+    color:#e7bf80; margin:0 0 -.16em .08em;
+  }
+  .day-reels .day-panel::after {
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(to top, rgb(15 9 5 / 85%), rgb(15 9 5 / 61%) 25%, transparent 58%);
+  }
+  .day-reels .day-night__text { display:contents; }
+  .day-reels .day-night__frame { margin:0; padding:0; width:100%; overflow:hidden; scroll-snap-type:none; }
+  .day-reels .day-night__column { display:block; }
+  .day-reels .day-night__shot {
+    position:relative; width:100%; height:100svh; aspect-ratio:auto; scroll-snap-align:none;
+  }
+  .day-reels__track .day-night { height:auto; }
+
+  /* The logo remains a single complete image during fast flicks and direct jumps. */
+  .day-end .day-end__pair { display:none; }
+  .day-end__logo { display:block; position:relative; width:min(67vw,46svh,358px); margin-bottom:4svh; }
+  .day-end__logo img { display:block; width:100%; height:auto; }
+  .stand-page .day-end__shade {
+    background:radial-gradient(ellipse at 50% 45%, rgb(13 8 4 / 66%), transparent 75%),
+      linear-gradient(to top,rgb(13 8 4 / 86%),transparent 65%);
+  }
+  .stand-page .night__cta { background:rgb(13 8 4 / 48%); }
+  .stand-page .day-end { min-height:max(100svh,320px); }
+  /* Leave the last action exposed for a short scroll after both wipes.
+     Only the sticky runway grows. Each wipe still lasts exactly one frame. */
+  .stand-page .curtain { height:calc(300lvh + 26svh); }
+  .stand-page .curtain .layer__drift { inset:-10% 0 auto; height:120%; }
+  .stand-page .day-bar__media .sharp-photo img { object-position:67% center; }
+  .stand-page .formats__gallery .sharp-photo img[src$="gallery-10.jpg"] { object-position:65% center; }
+  .stand-page .layer:nth-child(3) .sharp-photo img,
+  .stand-page .day-end .sharp-photo img,
+  .service-photo .sharp-photo img[src$="gallery-10.jpg"] { object-position:70% center; }
+  .stand-page .outro__mark--company { display:flex; align-items:center; justify-content:center; filter:none; }
+  .stand-page .outro__mark--company > span:first-child { height:auto; overflow:visible; }
+  .stand-page .outro__mark--company > span:first-child img { position:static; width:100%; height:auto; }
+  .stand-page .outro__mark--company > span ~ span { display:none; }
+}
+
+@media (max-width:767.98px) and (prefers-reduced-motion:no-preference) {
+  .stand-page .formats__gallery .media { inset:-9% 0; }
+
+  /* Crop with the moving box, never a changing clip-path over the photo. */
+  .stand-page .curtain .layer { clip-path:none; }
+  .stand-page .curtain .titles h2, .stand-page .curtain .count__active i {
+    transition:opacity .1s linear;
+  }
+  .day-reels.is-tracking {
+    height:calc(100svh + 7 * var(--reel-step));
+  }
+  .day-reels.is-tracking .day-reels__pin {
+    position:sticky; top:0; width:100%; height:100svh; overflow:hidden; overflow:clip;
+    contain:layout paint; isolation:isolate;
+  }
+  .day-reels.is-tracking .day-panel,
+  .day-reels.is-tracking .day-shot__inner,
+  .day-reels.is-tracking .day-night__frame {
+    contain:paint; overflow:clip;
+  }
+  /* The upper 42% was fully transparent. Keep the same gradient stops
+     without compositing an extra full-height surface over every photograph. */
+  .day-reels.is-tracking .day-panel::after {
+    top:42%;
+    background:linear-gradient(to top, rgb(15 9 5 / 85%), rgb(15 9 5 / 61%) 43.1%, transparent 100%);
+  }
+  .is-tracking .day-reels__track, .is-tracking .day-night__column {
+    display:flex; flex-wrap:nowrap; height:100%; gap:0; width:100%;
+  }
+  .is-tracking .day-panel, .is-tracking .day-night__shot { flex:0 0 100%; }
+  .is-tracking .day-night__frame, .is-tracking .day-night { height:100svh; }
+  .is-tracking .day-reels__heading {
+    display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:12px;
+    position:absolute; inset:0 0 auto; z-index:3; pointer-events:none;
+    padding:calc(3svh + env(safe-area-inset-top)) var(--page-gutter) 8svh;
+    background:linear-gradient(to bottom,rgb(13 8 4 / 80%),transparent);
+  }
+  .day-reels__heading .display { font-size:clamp(25px,min(8vw,7.3svh),44px); line-height:1.1; }
+  .day-reels__counter { font:400 14px/1.1 "Golos Text",sans-serif; font-variant-numeric:tabular-nums; }
+  .day-reels__line { grid-column:1/-1; height:1px; background:rgb(243 236 226 / 35%); }
+  .day-reels__line span { display:block; height:100%; background:currentColor; transform-origin:0 50%; }
+  .is-tracking .day-pair .day-word { overflow:hidden; }
+  .day-word__ink { display:block; }
+  .is-tracking [data-frame-index] {
+    display:inline-block; width:2.2ch; height:1.15em; vertical-align:bottom;
+    text-align:right; contain:strict;
+  }
+  .day-reels.is-tracking .day-shot__inner { inset:0 -6%; }
+  .day-reels.is-tracking .day-night__shot img { width:112%; left:-6%; }
+}

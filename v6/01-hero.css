@@ -1,0 +1,40 @@
+.hero-live { position:relative; height:200svh; background:#050403; }
+.hero-live__pin { height:200svh; }
+.hero-live__stage { position:sticky; top:0; height:100svh; display:flex; align-items:center; justify-content:center; overflow:hidden; color:var(--cream); }
+.hero-live__media,.hero-live__zoom { position:absolute; inset:0; }
+.hero-live__media { overflow:hidden; background:#050403; }
+.hero-live__zoom { --media:#33221c; transform-origin:50% center; align-content:end; padding-bottom:8svh; }
+.hero-live__content { --lock:clamp(80px,7.6vw,168px); position:relative; z-index:3; margin-bottom:20px; }
+.hero-live__lockup { text-align:center; display:flex; flex-direction:column; align-items:center; font-weight:400; }
+.hero-live__mark { display:block; width:var(--lock); aspect-ratio:109.44/151.11; }
+.hero-live__word { display:grid; place-items:center; width:calc(var(--lock)*3.4856); height:1em; margin-top:-.02em; font-size:calc(var(--lock)*1.17); line-height:1; white-space:nowrap; }
+.hero-live__name { display:inline-block; font:300 calc(var(--lock)*.545)/1 Literata,Georgia,serif; }
+.hero-live__name .hero-live__char { display:inline-grid; place-items:center; height:calc(var(--lock)*1.17); }
+.hero-live__sub { display:grid; place-items:center; width:calc(var(--lock)*3.649); height:1em; margin-top:-.34em; font-size:calc(var(--lock)*.6); line-height:1; white-space:nowrap; }
+.hero-live__subtext { font:400 calc(var(--lock)*.33)/1 Italiana,Literata,Georgia,serif; }
+.hero-live__next { margin-top:-100svh; position:relative; min-height:130svh; }
+@media(max-width:979.98px) { .hero-live__content { --lock:min(21vw,120px); margin-bottom:calc(36px + 15svh); } }
+@media(prefers-reduced-motion:reduce){.hero-live__stage{will-change:auto}}
+
+/* One logo, shared by the loader and the finished hero. */
+.hero-live__loader { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  [data-hero-intro] .hero-live__loader {
+    display:block; position:absolute; inset:0; z-index:5; pointer-events:none;
+    --opening-width:clamp(112px, 11vw, 190px);
+  }
+  [data-hero-intro] .hero-live__veil { position:absolute; inset:0; background:#1b1714; }
+  [data-hero-intro] .hero-live__content { z-index:6; pointer-events:none; }
+  [data-hero-intro] .hero-live:not([data-aligned]) .hero-live__content { visibility:hidden; }
+  [data-hero-intro] .hero-live__loader svg { position:absolute; width:var(--opening-width); height:0; }
+  .hero-live__meter {
+    position:absolute; inset:auto 0 0; height:3px;
+    background:#241e1a; color:#847669; font:400 12px/1 "Golos Text",sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-live__meter span { position:absolute; right:5px; bottom:14px; }
+  .hero-live__meter i {
+    position:absolute; inset:0; background:#6b5c50; transform-origin:0 50%; transform:scaleX(0);
+  }
+  [data-hero-intro="quick"] .hero-live__meter { display:none; }
+}
