@@ -1,0 +1,34 @@
+.day-night { display:flex; flex-direction:column; gap:40px; padding:48px 20px; min-height:calc(413px + 440px); }
+.day-night__text { display:grid; place-content:center; min-height:248px; }
+.day-night__frame { margin-inline:-20px; padding-inline:20px; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scroll-padding-inline:20px; }
+.day-night__column { display:flex; gap:10px; }
+.day-night__shot { aspect-ratio:4/5; scroll-snap-align:center; flex:0 0 calc(100vw - 60px); --media:#394437; }
+.day-night__shot:nth-child(2) { --media:#72513b; }
+.day-night__shot:nth-child(3) { --media:#473e4c; }
+.day-end { min-height:100svh; display:grid; place-items:center; overflow:hidden; color:var(--cream); background:var(--dark); }
+.day-end__sink,.day-end__shade { position:absolute; inset:0; }
+.day-end__sink { --media:#342721; }
+.day-end__shade { background:radial-gradient(ellipse 60% 50% at 50% 48%,rgb(22 17 14 / 72%) 38%,transparent 93%),linear-gradient(to top,rgb(22 17 14 / 70%),transparent 45%); }
+.day-end__pair { position:relative; }
+.day-end__pair .display { font-size:clamp(54px,8vw,116px); }
+.day-end__pair .script { color:var(--gold); margin:-.42em 0 0 1.4em; }
+.day-end__foot { position:absolute; inset:auto 20px 40px; display:grid; justify-items:center; }
+.night__cta { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; width:116.06px; font-size:15px; line-height:22px; white-space:nowrap; }
+.night__cta span { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; color:var(--dark); background:var(--cream); }
+@media(min-width:768px) and (prefers-reduced-motion:no-preference) {
+ .day-night { display:block; min-height:0; width:64vw; padding:0; }
+ .day-night__text { position:absolute; inset:0 auto 0 5vw; width:28vw; min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+ .day-night__text .day-pair { align-items:flex-start; text-align:left; }
+ .day-night__frame { position:absolute; inset:0 4.167vw 0 auto; width:25vw; margin:0; padding:0; overflow:hidden; scroll-snap-type:none; }
+ .day-night__column { flex-direction:column; }
+ .day-night__shot { flex:0 0 auto; width:100%; }
+ .day-end { width:100vw; display:block; min-height:0; }
+ .day-end__pair { position:absolute; top:50%; left:50%; translate:-50% -60%; }
+ .day-end__foot { bottom:7svh; }
+}
+@media(min-width:768px) and (prefers-reduced-motion:reduce) {
+ .day-night__frame { margin:0; padding:0; overflow:visible; scroll-snap-type:none; }
+ .day-night__shot { flex:1 1 0; }
+}
+
+
