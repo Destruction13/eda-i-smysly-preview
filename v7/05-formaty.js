@@ -115,6 +115,11 @@
     },
   });
   new IntersectionObserver(([entry]) => {
+    if (window.StandMobile?.active && entry.boundingClientRect.bottom <= 0) {
+      started = true;
+      timeline?.pause().progress(1);
+      return;
+    }
     if (!started && (entry.isIntersecting || entry.boundingClientRect.top < 0)) {started = true;timeline?.restart(true);}
   }, {rootMargin:"0px 0px -100px"}).observe(heading);
   new IntersectionObserver(([entry])=>{

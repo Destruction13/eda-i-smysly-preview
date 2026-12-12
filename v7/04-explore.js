@@ -13,8 +13,8 @@
     return glyph;
   });
   title.replaceChildren(...glyphs);
-  const arcSteps = 240;
-  const arcLengths = new Float64Array(arcSteps + 1);
+  const arch = section.querySelector(".explore__arch");
+  const zoom = section.querySelector(".explore__zoom");
   const metrics = document.createElement("canvas").getContext("2d");
   let widths = [];
   let advanceCenters = [];
@@ -61,48 +61,35 @@
   function placeLetters(progress) {
     if (!advanceCenters.length) return;
     const height = curveHeight;
-    const left = -outerFraction * curveWidth;
     const span = (1 + 2 * outerFraction) * curveWidth;
     const bend = 1.5 * (1 + progress);
-    const vertical = t => height * (.75 - bend * t * (1 - t));
     const baselineGap = Math.max(18, height * .1);
-    let cumulative = 0;
-    let lastX = left;
-    let lastY = vertical(0);
-    for (let step = 1; step <= arcSteps; step += 1) {
-      const t = step / arcSteps;
-      const x = left + span * t;
-      const y = vertical(t);
-      cumulative += Math.hypot(x - lastX, y - lastY);
-      arcLengths[step] = cumulative;
-      lastX = x;
-      lastY = y;
-    }
-    const midpoint = arcLengths[arcSteps / 2];
+    // For y = vertex + k*x²/2, arc distance from the centre is
+    // (q*sqrt(1+q²)+asinh(q))/(2*k), q=k*x. Invert it per visible glyph
+    // instead of rebuilding a 240-segment length table on every sample.
+    const k = 2*height*bend/(span*span);
+    const vertex = height*(.75-bend*.25);
     glyphs.forEach((glyph, index) => {
       const offset = advanceCenters[index] - titleWidth / 2;
       const radius = Math.abs(offset) / (titleWidth / 2 || 1);
       const reveal = reduced.matches ? 1 : 1 - (1 - clamp((progress - .2 - radius * .14) / .16)) ** 3;
       const converge = Math.sign(offset) * (1 - reveal) * Math.min(glyphHeight * .9, Math.abs(offset) * .5);
-      const distance = midpoint + offset - converge;
-      let first = 0;
-      let last = arcSteps;
-      while (last - first > 1) {
-        const pivot = (first + last) >> 1;
-        if (arcLengths[pivot] < distance) first = pivot;
-        else last = pivot;
+      const opacity = String(Math.round(reveal*1000)/1000);
+      if (glyph.style.opacity !== opacity) glyph.style.opacity = opacity;
+      if (reveal === 0) return;
+      const d = (offset-converge)*k;
+      let q = d / Math.sqrt(1+.5*Math.abs(d));
+      for (let j=0;j<3;j++) {
+        const length = Math.sqrt(1+q*q);
+        q += (2*d-q*length-Math.asinh(q))/(2*length);
       }
-      const t = (first + (distance - arcLengths[first]) / (arcLengths[last] - arcLengths[first] || 1)) / arcSteps;
-      const riseSlope = -height * bend * (1 - 2 * t);
-      const length = Math.hypot(span, riseSlope) || 1;
-      const tangentX = span / length;
-      const tangentY = riseSlope / length;
-      const gap = baselineGap + glyphHeight + (1 - reveal) * glyphHeight * .35;
-      const x = left + span * t - tangentY * gap - widths[index];
-      const y = vertical(t) + tangentX * gap - glyphHeight;
-      const rotation = Math.atan2(tangentY, tangentX) * 180 / Math.PI;
-      glyph.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rotation.toFixed(2)}deg)`;
-      glyph.style.opacity = reveal.toFixed(3);
+      const horizontal = q/k;
+      const tangentX = 1/Math.sqrt(1+q*q);
+      const gap = baselineGap + glyphHeight + (1-reveal)*glyphHeight*.35;
+      const x = curveWidth/2 + horizontal - q*tangentX*gap - widths[index];
+      const y = vertex + .5*q*horizontal + tangentX*gap - glyphHeight;
+      const rotation = Math.atan(q)*180/Math.PI;
+      glyph.style.transform = "translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+rotation.toFixed(2)+"deg)";
     });
   }
 
@@ -113,12 +100,18 @@
     const archProgress = reduced.matches ? 1 : progressBetween(photoTop - .92 * vh, photoTop - .22 * vh, y);
     if (lastTitle !== titleProgress) {
       lastTitle = titleProgress;
-      dome.style.setProperty("--dome-height", ((1 + titleProgress) / 2).toFixed(5));
+      dome.style.transform = "scaleY("+((1+titleProgress)/2).toFixed(5)+")";
       placeLetters(titleProgress);
     }
     if (lastArch !== archProgress) {
       lastArch = archProgress;
-      rise.style.setProperty("--progress", archProgress.toFixed(4));
+      if (window.StandMobile?.active) {
+        arch.style.transform = "scale("+(.86+.14*archProgress).toFixed(5)+")";
+        zoom.style.transform = "scale("+(1.12-.12*archProgress).toFixed(5)+")";
+      } else {
+        arch.style.transform = zoom.style.transform = "";
+        rise.style.setProperty("--progress",archProgress.toFixed(4));
+      }
     }
   }
 
@@ -129,7 +122,6 @@
 
   const lamp = section.querySelector(".explore__lamp");
   const light = lamp.firstElementChild;
-  const arch = section.querySelector(".explore__arch");
   const wall = section.querySelector(".explore__wall");
   const lampAvailable = matchMedia("(min-width:1024px) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
   let visible = false;

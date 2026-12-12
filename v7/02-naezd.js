@@ -16,7 +16,63 @@
     });
     return () => desktop.revert();
   });
-  context.add("(prefers-reduced-motion:no-preference)",()=>{
+  function phoneHeading() {
+    // Split only on actual layout changes. The browser owns playback and
+    // returns each glyph to its normal CSS after its entrance.
+    let players=[], status="waiting", plan=[], words=[];
+    const high=SplitText.create(heading,{type:"lines,chars",linesClass:"sheet-line",autoSplit:true,onSplit(parts){
+      const size=parseFloat(getComputedStyle(heading).fontSize);
+      plan=parts.lines.flatMap((line,index)=>{
+        const glyphs=parts.chars.filter(glyph=>line.contains(glyph));
+        const left=Math.min(...glyphs.map(glyph=>glyph.offsetLeft));
+        const right=Math.max(...glyphs.map(glyph=>glyph.offsetLeft+glyph.offsetWidth));
+        const center=(left+right)/2;
+        return glyphs.map(glyph=>{
+          const offset=glyph.offsetLeft+glyph.offsetWidth/2-center;
+          const x=-Math.sign(offset)*Math.min(.63*size,.5*Math.abs(offset));
+          const delay=60+100*index+850*Math.abs(offset)/((right-left)/2||1);
+          return {glyph,x,y:.245*size,delay};
+        });
+      });
+    }});
+    const low=SplitText.create(eyebrow,{type:"lines,words",autoSplit:true,onSplit(parts){
+      words=parts.lines.flatMap((line,i)=>parts.words.filter(w=>line.contains(w)).map(word=>({word,delay:280+40*i})));
+    }});
+    function stop(visible) {
+      status=visible?"visible":"waiting";
+      header.style.opacity=visible?"":"0";
+      players.forEach(p=>p.cancel());
+      players=[];
+    }
+    function play() {
+      status="playing";
+      header.style.opacity="";
+      players=plan.map(({glyph,x,y,delay})=>glyph.animate([
+        {opacity:0,transform:"translate("+x+"px,"+y+"px)"},{opacity:1,transform:"translate(0,0)"}
+      ],{delay,duration:1000,easing:"cubic-bezier(.333333,1,.666667,1)",fill:"backwards"}));
+      for (const {word,delay} of words) {
+        players.push(word.animate({opacity:[0,1]},{delay,duration:1000,easing:"cubic-bezier(.7,0,.3,1)",fill:"backwards"}));
+      }
+      const batch=players;
+      Promise.allSettled(batch.map(p=>p.finished)).then(()=>{ if (batch===players) stop(true); });
+    }
+    stop(false);
+    const start=new IntersectionObserver(records=>{
+      for (const entry of records) {
+        const {top,bottom}=entry.boundingClientRect;
+        if (bottom<=0 || (top<0 && status==="waiting")) stop(true);
+        else if (status==="waiting" && entry.isIntersecting && entry.intersectionRatio>=.5) play();
+      }
+    },{rootMargin:"0px 0px -100px",threshold:[0,.5]});
+    const reset=new IntersectionObserver(([entry])=>{
+      if (!entry.isIntersecting && entry.boundingClientRect.top>=(entry.rootBounds?.bottom ?? innerHeight)) stop(false);
+    });
+    start.observe(header); reset.observe(header);
+    return ()=>{start.disconnect();reset.disconnect();stop(true);high.revert();low.revert();};
+  }
+  context.add({mobile:window.StandMobile.query.media,motion:"(prefers-reduced-motion:no-preference)"},({conditions})=>{
+    if (!conditions.motion || !window.IntersectionObserver) return;
+    if (conditions.mobile && typeof header.animate==="function") return phoneHeading();
     let high, low, active=false;
     const headline=SplitText.create(heading,{type:"lines,chars",linesClass:"sheet-line",autoSplit:true,onSplit(parts){
       const size=parseFloat(getComputedStyle(heading).fontSize);

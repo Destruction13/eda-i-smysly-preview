@@ -119,6 +119,14 @@
   .stand-page .outro__mark--company > span ~ span { display:none; }
 }
 
+@media (max-width:640px) and (max-aspect-ratio:13/20) {
+  /* The portrait crop starts at 70% of the removed width. Keep the original
+     67% framing in Drinks by returning 42 source pixels per 2133px of height. */
+  .stand-page .day-bar__media .sharp-photo img {
+    object-position:calc(67% + 1.96905767 * var(--eda-svh,1svh)) center;
+  }
+}
+
 @media (max-width:767.98px) and (prefers-reduced-motion:no-preference),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
   .stand-page .formats__gallery .media { inset:-9% 0; }
@@ -168,20 +176,19 @@
   .day-reels__counter { font:400 14px/1.1 "Golos Text",sans-serif; font-variant-numeric:tabular-nums; }
   .day-reels__line { grid-column:1/-1; height:1px; background:rgb(243 236 226 / 35%); }
   .day-reels__line span { display:block; height:100%; background:currentColor; transform-origin:0 50%; }
-  .day-reels.is-tracking .day-shot__inner { inset:0 -6%; }
-  .day-reels.is-tracking .day-shot .day-shot__inner.has-crop {
-    display:block; background:transparent; overflow:visible; contain:none;
+  .day-reels.is-tracking .day-shot__inner {
+    inset:0 -6%; display:block; overflow:visible; background:transparent;
   }
-  .day-reels.is-tracking .has-crop > canvas {
-    position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none;
-  }
-  .day-reels.is-tracking .has-crop > img { visibility:hidden; }
   .day-reels.is-tracking .day-night__shot img { width:112%; left:-6%; }
 }
 
 .day-card__poster { display:none; }
+.hero-live__inner { display:contents; }
 @media (max-width:767.98px),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) {
+  .hero-live__inner {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  }
   /* Normal inline letters are readable even before layout or without JS. */
   .stand-page .day-card {
     padding-top:min(34vw,190px); transform-origin:50% 0;
@@ -197,14 +204,19 @@
     display:inline-block; position:static; text-box:normal;
   }
   /* Restrict radius repaints to the cap, independent of the photograph. */
-  .stand-page .day-card.has-arc { background:transparent; border-radius:0; }
+  .stand-page .day-card.has-arc { background:transparent; border-radius:0; isolation:isolate; }
   .stand-page .day-card.has-arc::before {
     content:""; position:absolute; inset:calc(var(--arch-height) - 1px) 0 0;
     background:var(--cream); z-index:-1;
   }
   .stand-page .day-card.has-arc .day-card__heading {
-    top:0; height:var(--arch-height); background:var(--cream); contain:paint;
+    top:0; height:var(--arch-height); contain:paint;
   }
+  .day-card__cap, .day-card__cap i { position:absolute; inset:0; display:block; }
+  .day-card__cap i { background:var(--cream); }
+  .day-card__cap i:nth-child(1) { right:50%; transform-origin:0 0; border-top-left-radius:100%; }
+  .day-card__cap i:nth-child(2) { left:50%; transform-origin:100% 0; border-top-right-radius:100%; }
+  .day-card__cap i:nth-child(4) { transform-origin:50% 100%; }
   .explore__light-anchor, html[data-phase="idle"] .transition-cover,
   html[data-phase="idle"] .transition-dim { display:none; }
   .stand-page .day-card.has-arc .day-card__arc span {
@@ -224,7 +236,6 @@
   }
   .day-reels.is-tracking .day-reels__pin { contain:layout paint; overflow:clip; }
   .day-reels.is-tracking .day-panel,
-  .day-reels.is-tracking .day-shot__inner,
   .day-reels.is-tracking .day-night__frame { contain:paint; overflow:clip; }
   .day-reels .day-panel::after {
     top:42%;
@@ -276,6 +287,9 @@
 @media (max-width:767.98px) and (prefers-reduced-motion:reduce),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) and (prefers-reduced-motion:reduce) {
   .stand-page .curtain .titles h2, .stand-page .curtain .count__active i { transition:none; }
+  .stand-page .day-card.has-arc .day-card__heading {
+    background:var(--cream); border-radius:var(--arch-height) var(--arch-height) 0 0;
+  }
 }
 @media (max-width:767.98px) and (max-height:500px),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) and (max-height:500px) {
@@ -284,4 +298,70 @@
 @media (max-width:767.98px) and (orientation:portrait) and (prefers-reduced-motion:reduce),
        (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse) and (orientation:portrait) and (prefers-reduced-motion:reduce) {
   .curtain .still-controls { margin-bottom:18px; }
+}
+
+/* This is one anonymous root timeline, with exact pixel stops supplied by
+   measure(). Only nearby motion-enabled sections receive the on-scroll class. */
+.on-scroll [data-range] {
+  animation-duration:auto; animation-timing-function:linear; animation-fill-mode:both;
+  animation-timeline:scroll(root block);
+}
+.hero-live__pin.on-scroll .hero-live__inner { animation-name:hero-pan; }
+.day-reels.on-scroll .day-reels__track { animation-name:frame-travel; }
+.day-reels.on-scroll .day-night__text { animation-name:evening-caption; }
+.day-reels.on-scroll .day-reels__line span { animation-name:frame-progress; }
+.curtain.on-scroll .progress span { animation-name:format-progress; }
+.curtain.on-scroll .layer:first-child { animation-name:exit-photo; }
+.curtain.on-scroll .layer:nth-child(2) { animation-name:middle-photo; }
+.curtain.on-scroll .layer:nth-child(3) { animation-name:enter-photo; }
+.curtain.on-scroll .layer:first-child .layer__drift { animation-name:exit-drift; }
+.curtain.on-scroll .layer:nth-child(2) .layer__drift { animation-name:middle-drift; }
+.curtain.on-scroll .layer:nth-child(3) .layer__drift { animation-name:enter-drift; }
+@keyframes hero-pan {
+  from { transform:translateY(0); } to { transform:translateY(-10%); }
+}
+@keyframes frame-travel {
+  from { transform:translateX(0); } to { transform:translateX(-700%); }
+}
+@keyframes evening-caption {
+  from { transform:translateX(0); } to { transform:translateX(200%); }
+}
+@keyframes frame-progress {
+  from { transform:scaleX(.125); } to { transform:scaleX(1); }
+}
+@keyframes format-progress {
+  from { transform:scaleX(0); } to { transform:scaleX(1); }
+}
+@keyframes exit-photo {
+  from { transform:translateY(0); } to { transform:translateY(-99.8%); }
+}
+@keyframes middle-photo {
+  from { transform:translateY(100%); } 50% { transform:translateY(0); } to { transform:translateY(-99.8%); }
+}
+@keyframes enter-photo {
+  from { transform:translateY(100%); } to { transform:translateY(0); }
+}
+/* Drift coordinates compensate for the 120%-tall image inside each sliding
+   window, leaving the original four/eight percent movement of the photo. */
+@keyframes exit-drift {
+  from { transform:translateY(0); } 50% { transform:translateY(4%); } to { transform:translateY(79.166667%); }
+}
+@keyframes middle-drift {
+  from { transform:translateY(-79.333333%); } 50% { transform:translateY(0); } to { transform:translateY(79.166667%); }
+}
+@keyframes enter-drift {
+  from { transform:translateY(-79.333333%); } to { transform:translateY(0); }
+}
+
+.day-reels.on-scroll .in-view[data-parallax-step="start"] { animation-name:pan-first; }
+.day-reels.on-scroll .in-view[data-parallax-step="middle"] { animation-name:pan-photo; }
+.day-reels.on-scroll .in-view[data-parallax-step="end"] { animation-name:pan-last; }
+@keyframes pan-first {
+  from { transform:translateX(0); } to { transform:translateX(5%); }
+}
+@keyframes pan-photo {
+  from { transform:translateX(-5%); } to { transform:translateX(5%); }
+}
+@keyframes pan-last {
+  from { transform:translateX(-5%); } to { transform:translateX(0); }
 }

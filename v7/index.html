@@ -34,9 +34,8 @@ const edaOpening = (() => {
   return {mode, finish, signal:controller.signal};
 })();
 </script>
-<link rel="preload" href="page-layout.js?v=10" as="script" fetchpriority="high">
+<link rel="preload" href="page-layout.js?v=11" as="script" fetchpriority="high">
 <link rel="preload" href="company-media/display/gallery-01.jpg" as="image" media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)">
-<link rel="preload" href="company-media/retina/gallery-10.webp" as="image" type="image/webp" media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="01-hero.css">
 <link rel="stylesheet" href="06-day.css">
@@ -259,20 +258,20 @@ const edaOpening = (() => {
 <link rel="stylesheet" href="page-layout.css">
 <link rel="stylesheet" href="service.css">
 <link rel="stylesheet" href="pilot.css">
-<link rel="stylesheet" href="mobile.css?v=10">
-<script src="page-layout.js?v=10" defer fetchpriority="high"></script>
+<link rel="stylesheet" href="mobile.css?v=11">
+<script src="page-layout.js?v=11" defer fetchpriority="high"></script>
 <script src="vendor/gsap-3.15.0/gsap.min.js" defer></script>
 <script src="vendor/gsap-3.15.0/SplitText.min.js" defer></script>
 <script src="vendor/gsap-3.15.0/CustomEase.min.js" defer></script>
 <script src="scroll.js" defer></script>
 <script src="01-hero.js" defer></script>
-<script src="02-naezd.js" defer></script>
+<script src="02-naezd.js?v=11" defer></script>
 <script src="motion.js" defer></script>
-<script src="03-bukvy.js" defer></script>
-<script src="04-explore.js" defer></script>
-<script src="05-formaty.js" defer></script>
+<script src="03-bukvy.js?v=11" defer></script>
+<script src="04-explore.js?v=11" defer></script>
+<script src="05-formaty.js?v=11" defer></script>
 <script src="06-day.js" defer></script>
-<script src="08-nadpis.js" defer></script>
+<script src="08-nadpis.js?v=11" defer></script>
 <script src="curtain.js" defer></script>
 <script src="outro.js" defer></script>
 <script src="routes.js" defer></script>
@@ -283,6 +282,7 @@ const edaOpening = (() => {
 <section class="hero-live" id="hero" aria-label="Еда и смыслы">
   <div class="hero-live__pin">
     <div class="hero-live__stage">
+      <div class="hero-live__inner">
       <nav class="hero-shortcuts" aria-label="Быстрый переход">
         <a href="#formats">Форматы</a>
         <a href="#contact">Связаться</a>
@@ -303,6 +303,7 @@ const edaOpening = (() => {
           <span class="hero-live__word" aria-hidden="true"><span class="hero-live__name">Еда и смыслы</span></span>
           <span class="hero-live__sub" aria-hidden="true"><span class="hero-live__subtext">Премиальный кейтеринг</span></span>
         </h1>
+      </div>
       </div>
     </div>
   </div>
@@ -377,14 +378,14 @@ const edaOpening = (() => {
   </div>
   <article class="formats__row formats__columns" data-row data-title="Банкеты" data-url="#bankety">
     <div class="formats__gallery">
-    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#694633" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#694633" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/display/gallery-11.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
     <div class="formats__tile formats__tile--right"><div class="media" style="--media:#374938" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="eager" decoding="async"></div></div>
     </div>
     <div class="formats__mobile"><h3>Банкеты</h3><p class="format-summary">Авторское меню, сервировка и менеджер для свадеб и юбилеев.</p><a href="#bankety" aria-label="Перейти на страницу — Банкеты">Подробнее <span aria-hidden="true">→</span></a></div>
   </article>
   <article class="formats__row formats__columns" data-row data-title="Фуршеты" data-url="#furshety">
     <div class="formats__gallery">
-    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#79493e" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#79493e" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20) and (prefers-reduced-motion:no-preference)" srcset="company-media/retina/gallery-05.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
     <div class="formats__tile formats__tile--right"><div class="media" style="--media:#533a2f" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="eager" decoding="async"></div></div>
     </div>
     <div class="formats__mobile"><h3>Фуршеты</h3><p class="format-summary">Фуршетная линия или набор закусок с сервировкой и обслуживанием.</p><a href="#furshety" aria-label="Перейти на страницу — Фуршеты">Подробнее <span aria-hidden="true">→</span></a></div>
@@ -392,7 +393,7 @@ const edaOpening = (() => {
   <article class="formats__row formats__columns" data-row data-title="Корпоративы" data-url="#korporativy">
     <div class="formats__gallery">
     <div class="formats__tile formats__tile--left"><div class="media" style="--media:#354634" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-01.jpg" alt="" loading="eager" decoding="async"></div></div>
-    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#714939" data-parallax aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#714939" data-parallax aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/display/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
     </div>
     <div class="formats__mobile"><h3>Корпоративы</h3><p class="format-summary">Подбираем меню и подачу под формат события и согласуем работу команды.</p><a href="#korporativy" aria-label="Перейти на страницу — Корпоративы">Подробнее <span aria-hidden="true">→</span></a></div>
   </article>
@@ -437,7 +438,7 @@ const edaOpening = (() => {
 <article class="day-panel day-collage"><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">ПОДАЧА</span></h2><div class="day-shot day-collage__a" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot day-collage__b" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot day-collage__c" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="lazy" decoding="async"></div></div></article>
 <article class="day-panel day-afternoon"><div class="day-shot day-afternoon__a" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot day-afternoon__b" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="lazy" decoding="async"></div></div><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">СЕРВИС</span></h2></article>
 <article class="day-panel day-full" style="--ar:.78;--ar-mobile:4 / 5"><div class="day-shot day-shot--fill" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/about.jpg" alt="" loading="lazy" decoding="async"></div></div></article>
-<article class="day-panel day-bar"><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">НАПИТКИ</span></h2><div class="day-bar__media"><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div></div></article>
+<article class="day-panel day-bar"><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">НАПИТКИ</span></h2><div class="day-bar__media"><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/retina/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div></div></article>
 <article class="day-panel day-evening"><div class="day-shot day-shot--fill" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/about.jpg" alt="" loading="lazy" decoding="async"></div></div><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">СЕРВИРОВКА</span></h2></article>
   </div>
 </div>
@@ -455,7 +456,7 @@ const edaOpening = (() => {
   </div>
 </div>
 <article class="day-panel day-end">
-  <div class="day-shot day-shot--fill" data-night-last aria-hidden="true"><div class="day-shot__inner"><div class="media day-end__sink" data-night-sink><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
+  <div class="day-shot day-shot--fill" data-night-last aria-hidden="true"><div class="day-shot__inner"><div class="media day-end__sink" data-night-sink><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/retina/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
   <div class="day-end__shade" aria-hidden="true"></div>
   <h2 class="day-end__logo"><img class="company-logo" src="company-media/logo-mark.png" alt="Еда и смыслы" width="1921" height="1081" loading="eager" decoding="sync"></h2>
   <h2 class="day-pair day-end__pair"><span class="display" data-reveal="title">ЕДА И</span><span class="script" data-reveal="script">смыслы</span></h2>
@@ -473,9 +474,9 @@ const edaOpening = (() => {
 </section>
 <section class="curtain" id="curtain" aria-label="Форматы">
   <div class="frame">
-    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></picture></div></div></div>
-    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="eager" decoding="async"></picture></div></div></div>
-    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="eager" decoding="async"></picture></div></div></div>
+    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/retina/gallery-11.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
+    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20) and (prefers-reduced-motion:no-preference)" srcset="company-media/retina/gallery-05.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
+    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:640px) and (max-aspect-ratio:13/20)" srcset="company-media/retina/gallery-10.jpg" type="image/jpeg"><source media="(max-width:767.98px), (max-width:999.98px) and (max-height:539.98px) and (pointer:coarse)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
     <div class="shade"></div>
     <a class="hit" aria-hidden="true" tabindex="-1" href="#bankety"><span class="sr-only">Подробнее</span></a>
     <div class="caption">

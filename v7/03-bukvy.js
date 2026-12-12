@@ -108,55 +108,34 @@
     });
   }
 
-  function cancel() {
-    generation += 1;
-    players.forEach(player => player.cancel());
+  function stop(visible) {
+    generation++;
+    const batch = players;
     players = [];
-    active = false;
-    glyphs.forEach(glyph => { glyph.style.transform = ""; glyph.style.opacity = ""; });
-    accent.style.transform = "";
-    accent.style.clipPath = "";
+    active = visible;
+    group.style.opacity = visible ? "" : "0";
+    group.dataset.state = reduced.matches ? "reduced" : visible ? "visible" : "waiting";
+    batch.forEach(player => player.cancel());
   }
 
-  function reset() {
-    cancel();
-    if (reduced.matches) {
-      group.dataset.state = "reduced";
-      return;
-    }
-
-    plan = measure();
-    for (const { glyph, x, y } of plan) {
-      glyph.style.opacity = 0;
-      glyph.style.transform = `translate(${x}px,${y}px)`;
-    }
-    accent.style.clipPath = titleStart;
-    accent.style.transform = "rotate(2deg) scale(1.5)";
-    group.dataset.state = "waiting";
-  }
+  function reset() { stop(reduced.matches); }
 
   function reveal() {
     if (active || reduced.matches) return;
     active = true;
     const version = ++generation;
+    group.style.opacity = "";
     group.dataset.state = "playing";
     players = plan.map(({ glyph, x, y, delay }) => glyph.animate([
-      { opacity:0, transform:`translate(${x}px,${y}px)` },
+      { opacity:0, transform:'translate('+x+'px,'+y+'px)' },
       { opacity:1, transform:"translate(0px,0px)" },
-    ], { delay, duration:1000, easing:power2Out, fill:"both" }));
-    const script = accent.animate([
+    ], { delay, duration:1000, easing:power2Out, fill:"backwards" }));
+    players.push(accent.animate([
       { clipPath:titleStart, transform:"rotate(2deg) scale(1.5)" },
       { clipPath:titleEnd, transform:"none" },
-    ], { delay:groupDelay, duration:1400, easing:titleEase, fill:"both" });
-    players.push(script);
-    script.finished.then(() => {
-      if (version !== generation) return;
-      accent.style.clipPath = "none";
-      accent.style.transform = "none";
-      script.cancel();
-    }).catch(() => {});
+    ], { delay:groupDelay, duration:1400, easing:titleEase, fill:"backwards" }));
     Promise.allSettled(players.map(player => player.finished)).then(() => {
-      if (version === generation) group.dataset.state = "visible";
+      if (version === generation) stop(true);
     });
   }
 
@@ -164,7 +143,8 @@
     const trigger = new IntersectionObserver(records => {
       for (const entry of records) {
         const box = entry.boundingClientRect;
-        if ((entry.isIntersecting && entry.intersectionRatio >= ratio) || box.top < 0 || box.right <= 0) enter();
+        if (target === group && (box.bottom <= 0 || (box.top < 0 && !active))) stop(true);
+        else if ((entry.isIntersecting && entry.intersectionRatio >= ratio) || box.top < 0 || box.right <= 0) enter();
       }
     }, { rootMargin:"0px 0px -100px", threshold:ratio ? [0,.25,.5,.75,1] : [0] });
     const reverse = new IntersectionObserver(([entry]) => {
@@ -178,18 +158,21 @@
   }
 
   document.fonts.ready.then(() => {
+    plan = measure();
     reset();
-    let stop = watch(group, .5, reveal, () => { if (active) reset(); });
+    let unwatch = watch(group, .5, reveal, () => { if (active) reset(); });
     reduced.addEventListener("change", () => {
-      stop();
+      unwatch();
       reset();
-      stop = watch(group, .5, reveal, () => { if (active) reset(); });
+      plan = measure();
+      unwatch = watch(group, .5, reveal, () => { if (active) reset(); });
     });
     let width = innerWidth;
     addEventListener("resize", () => {
       if (width === innerWidth && window.StandMobile?.active) return;
       width = innerWidth;
-      if (!active) reset();
+      if (players.length) stop(true);
+      plan = measure();
     }, {passive:true});
 
     for (const note of sides) {

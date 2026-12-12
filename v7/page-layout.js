@@ -77,7 +77,7 @@
 
   function build(quiet) {
     const home = $("#home"), day = $(".screen-day"), intro = $(".day-intro");
-    const stage = $(".hero-live__stage"), hero = $(".hero-live__pin");
+    const stage = $(".hero-live__inner"), hero = $(".hero-live__pin");
     const facade = $(".facade-zone"), facadeImage = $(".scene__photo");
     const finale = $(".outro"), dome = $(".outro__dome"), zone = $(".outro__zone");
     const mark = $(".outro__mark"), cardHeader = $(".day-card__heading");
@@ -100,12 +100,23 @@
     const bar = $(".progress span",curtain), cta = $(".format-action a",curtain);
     const fullLink = $(".hit",curtain);
     const cleanup = [];
+    let cap;
     if (!quiet) {
+      // A circular corner is a fixed quarter disc scaled from its outside
+      // corner. Fill the space between the two discs with two rectangles.
+      // No border-radius or layout change at scroll time.
+      cap = document.createElement("span");
+      cap.className = "day-card__cap";
+      cap.setAttribute("aria-hidden","true");
+      for (let i=0;i<4;i++) cap.append(document.createElement("i"));
+      cardHeader.prepend(cap);
+      cleanup.push(() => cap.remove());
+
       const images = all(".day-reels img, .curtain .layer img");
       for (const img of images) img.draggable = false;
       cleanup.push(() => images.forEach(img => img.removeAttribute("draggable")));
     }
-    const originals = all(".hero-live__stage, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__text, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
+    const originals = all(".hero-live__inner, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__text, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
       .map(node => [node,node.getAttribute("style")]);
     function listen(target,name,fn) {
       target.addEventListener(name,fn,active);
@@ -154,7 +165,7 @@
     let titleOffset;
     let viewport, width, reelTop, travel, endTop, curtainTop, height, introTop, sectors;
     let currentFrame = -1, currentFormat = -1, lastReel, lastCurtain, lastCard, lastEnd;
-    let raf = 0, lastPosition, scrollEpoch = 0;
+    let raf = 0, lastPosition;
     let heroTop, heroTravel, facadeTop, facadeHeight, facadeWidth;
     let zoneTop, zoneHeight, finaleTop, ctaCenter, curveAtLink, curtainEnd;
     let lastHero, lastFacade, lastDome, lastMark;
@@ -169,108 +180,47 @@
       img.decoding = "async";
       img.loading = "eager";
     }
-    // Only the first three frames. One cover crop per idle slot; scrolling
-    // continues to move the original wrappers, never a drawing surface.
-    function prepareStrip() {
-      const images = shots.slice(0,3).flatMap(shot => shot.pictures);
-      let jobs = [], timer = 0, idle = 0, batchWidth = 0, pixels = 0;
-      function release(job) {
-        const {img,canvas} = job;
-        if (!canvas) return;
-        img.parentElement.classList.remove("has-crop");
-        canvas.remove();
-        pixels -= canvas.width*canvas.height;
-        canvas.width = canvas.height = 0;
-        job.canvas = null;
+    // Bind only the main axes. Native CSS follows root scroll directly.
+    // The fallback uses the same measured pixel ranges without a ticker.
+    const nativeScroll = !quiet && window.CSS &&
+      CSS.supports("animation-timeline:scroll(root block)") &&
+      CSS.supports("animation-range:0px 10px") && CSS.supports("animation-duration:auto");
+    function bindRanges() {
+      if (!nativeScroll) return;
+      function range(node,start,end) {
+        const value = start.toFixed(3)+"px "+end.toFixed(3)+"px";
+        if (node.dataset.range !== value) {
+          node.style.animationRange = value;
+          node.dataset.range = value;
+        }
       }
-      function clear() {
-        clearTimeout(timer);
-        if (idle) cancelIdleCallback(idle);
-        jobs.forEach(release);
-        jobs = [];
-        timer = idle = batchWidth = pixels = 0;
-      }
-      function crop(job) {
-        const {img,w,h} = job;
-        const sw = img.naturalWidth, sh = img.naturalHeight;
-        if (!sw || !sh || !w || !h) return;
-        // Limit to the source pixels inside the visible crop, 1.4 MP each
-        // and at most 24 MiB of RGBA pixels for all six surfaces together.
-        const cover = Math.min(sw/w,sh/h);
-        const density = Math.min(3,devicePixelRatio || 1,cover);
-        const cw = Math.floor(w*density), ch = Math.floor(h*density);
-        // Keep the original image instead of stretching a low-budget crop.
-        if (Math.min(cw,ch) < 48 || cw*ch > Math.min(1400000,6*1024*1024-pixels)) return;
-        const canvas = job.canvas = document.createElement("canvas");
-        canvas.width = cw;
-        canvas.height = ch;
-        pixels += canvas.width*canvas.height;
-        try {
-          const ctx = canvas.getContext("2d",{alpha:false});
-          if (!ctx) return release(job);
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img,(sw-w*cover)/2,(sh-h*cover)/2,w*cover,h*cover,0,0,canvas.width,canvas.height);
-          if (ctx.isContextLost?.()) return release(job);
-          canvas.setAttribute("aria-hidden","true");
-          canvas.addEventListener("contextlost",() => release(job),{once:true});
-          img.before(canvas);
-          img.parentElement.classList.add("has-crop");
-        } catch { release(job); }
-      }
-      function schedule() {
-        if (timer || idle || document.hidden || !jobs.some(j => !j.done && j.img.complete)) return;
-        // A reversal can return to the same scrollY within one idle slot.
-        const epoch = scrollEpoch;
-        const run = () => {
-          idle = 0;
-          if (document.hidden) return;
-          const job = jobs.find(j => !j.done && j.img.complete);
-          if (job && epoch === scrollEpoch && root.dataset.phase === "idle") {
-            job.done = true;
-            crop(job);
-          }
-          schedule();
-        };
-        timer = setTimeout(() => {
-          timer = 0;
-          if (window.requestIdleCallback && window.cancelIdleCallback) idle = requestIdleCallback(run);
-          else run();
-        },64);
-      }
-      images.forEach(img => { listen(img,"load",schedule); prepare(img); });
-      listen(window,"load",refresh);
-      if (window.ResizeObserver) {
-        const observer = new ResizeObserver(entries => {
-          if (entries.some(({target,contentRect}) => {
-            const job = jobs.find(j => j.img.parentElement === target);
-            return !job || job.w !== Math.round(contentRect.width) || job.h !== Math.round(contentRect.height);
-          })) refresh();
-        });
-        images.forEach(img => observer.observe(img.parentElement));
-        cleanup.push(() => observer.disconnect());
-      }
-      listen(window,"pagehide",clear);
-      listen(document,"visibilitychange",() => document.hidden ? clear() : refresh());
-      cleanup.push(clear);
-      return () => {
-        if (document.hidden) return;
-        // Read layout boxes only at measurement time. Ignore pre-stylesheet
-        // placeholders and transforms from the page entrance animation.
-        const next = images.map(img => ({
-          img,w:img.parentElement.offsetWidth,h:img.parentElement.offsetHeight
-        }));
-        if (batchWidth === width && next.every(({w,h},i) => jobs[i]?.w === w && jobs[i]?.h === h)) return;
-        clear();
-        if (next.some(({w,h}) => Math.min(w,h) < 40) ||
-            Math.abs(next[0].h-viewport) > 1 ||
-            Math.abs(next[1].h+next[2].h+4-viewport) > 2 ||
-            Math.abs(next[4].h+next[5].h+4-viewport) > 2) return;
-        jobs = next;
-        batchWidth = width;
-        schedule();
-      };
+      range(stage,heroTop,heroTop+heroTravel);
+      range(track,reelTop,reelTop+travel);
+      range(nightTitle,reelTop+travel*chapters.length/steps,reelTop+travel);
+      range(line,reelTop,reelTop+travel);
+      shots.forEach(({items},i) => {
+        for (const node of items) {
+          range(node,reelTop+Math.max(0,i-1)*travel/steps,reelTop+Math.min(steps,i+1)*travel/steps);
+          if (!node.dataset.parallaxStep) node.dataset.parallaxStep = i === 0 ? "start" : i === steps ? "end" : "middle";
+        }
+      });
+      range(layers[0],curtainTop,curtainTop+height);
+      range(photos[0],curtainTop-height,curtainTop+height);
+      for (const node of [layers[1],photos[1],bar]) range(node,curtainTop,curtainTop+height*2);
+      for (const node of [layers[2],photos[2]]) range(node,curtainTop+height,curtainTop+height*2);
     }
-    const sizeStrip = quiet ? null : prepareStrip();
+    function activate(node,visible) {
+      if (node.classList.contains("on-scroll") !== visible) node.classList.toggle("on-scroll",visible);
+    }
+    if (nativeScroll) cleanup.push(() => {
+      for (const node of [hero,reels,curtain]) node.classList.remove("on-scroll");
+      for (const node of [stage,track,nightTitle,line,bar,...layers,...photos]) delete node.dataset.range;
+      for (const {items} of shots) for (const node of items) {
+        node.classList.remove("in-view");
+        delete node.dataset.range;
+        delete node.dataset.parallaxStep;
+      }
+    });
 
     function measure(y) {
       // Only stable layout measurements here. A Safari toolbar resize does
@@ -326,7 +276,7 @@
         });
         scene.active = true;
       }
-      sizeStrip?.();
+      bindRanges();
       if (card.style.getPropertyValue("--arch-height") !== w*.5 + "px")
         card.style.setProperty("--arch-height",w*.5 + "px");
       if (day.style.getPropertyValue("--intro-height") !== introHeight)
@@ -342,7 +292,7 @@
     function drawOpening(y) {
       if (quiet) return;
       const travel = clamp((y-heroTop)/heroTravel);
-      if (lastHero !== travel) {
+      if (!nativeScroll && lastHero !== travel) {
         stage.style.transform = travel ? ty(-10*travel) : "";
         lastHero = travel;
       }
@@ -391,8 +341,14 @@
       lastCard = p;
       const shape = p < .5 ? 2*p*p : 1 - 2*(1-p)*(1-p);
       const fan = ease((p-.095)/.9);
-      card.style.transform = scale(.62 + shape*.38);
-      cardHeader.style.borderTopLeftRadius = cardHeader.style.borderTopRightRadius = (shape*sectors[0].w/2) + "px";
+      if (!quiet) {
+        card.style.transform = shape === 1 ? "" : scale(.62 + shape*.38);
+        const pieces = cap.children;
+        const diameter = Math.min(1, shape + .002);
+        pieces[0].style.transform = pieces[1].style.transform = scale(diameter);
+        pieces[2].style.transform = sx(1-shape);
+        pieces[3].style.transform = "scaleY("+(1-shape).toFixed(4)+")";
+      }
       // Centre and projected character width grow together, keeping each
       // letter in its own angular sector, including during reverse motion.
       glyphs.forEach((glyph,i) => {
@@ -400,15 +356,20 @@
         const angle = center * fan;
         const x = Math.sin(angle)*radius, top = w*.5 - Math.cos(angle)*radius;
         const t = ease((p - .095 - .063*Math.abs(i - 3)) / .3);
-        glyph.style.opacity = t.toFixed(3);
+        const opacity = String(Math.round(t*1000)/1000);
+        if (glyph.style.opacity !== opacity) glyph.style.opacity = opacity;
+        if (!t) return;
         glyph.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(2) + "px," +
           top.toFixed(2) + "px) rotate(" + angle.toFixed(5) + "rad) " + scale(fit*fan);
       });
-      card.classList.add("has-arc");
+      if (!card.classList.contains("has-arc")) card.classList.add("has-arc");
       const aperture = .54 + .46*shape, zoom = 1.25 - .25*shape;
       posterFrame.style.transform = sx(aperture);
       poster.style.transform = "scale(" + (zoom / aperture).toFixed(4) + "," + zoom.toFixed(4) + ")";
-      copy.forEach((node,i) => { node.style.opacity = clamp((p-.4-.08*i)/.39).toFixed(3); });
+      copy.forEach((node,i) => {
+        const value = String(Math.round(1000*clamp((p-.4-.08*i)/.39))/1000);
+        if (node.style.opacity !== value) node.style.opacity = value;
+      });
     }
 
     function drawFormats(y) {
@@ -427,8 +388,11 @@
         row.typed = u;
         row.letters.forEach((char,i) => {
           const value = ease((u*(.64+.027*(row.letters.length-1))-.027*i)/.64);
-          char.style.opacity = value.toFixed(3);
-          char.style.transform = value === 1 ? "" : ty(54*(1-value));
+          const opacity = String(Math.round(1000*value)/1000);
+          if (char.style.opacity !== opacity) char.style.opacity = opacity;
+          if (!value || value === 1) {
+            if (char.style.transform) char.style.transform = "";
+          } else char.style.transform = ty(54*(1-value));
         });
       });
     }
@@ -465,18 +429,25 @@
       if (quiet || t === lastReel) return;
       lastReel = t;
       frameNumber(t);
-      track.style.transform = tx(-100*t);
+      if (!nativeScroll) track.style.transform = tx(-100*t);
       const offset = Math.max(0,t-chapters.length);
-      if (titleOffset !== offset) {
+      if (!nativeScroll && titleOffset !== offset) {
         titleOffset = offset;
         nightTitle.style.transform = tx(100*offset);
       }
-      line.style.transform = sx((1+t)/(1+steps));
+      if (!nativeScroll) line.style.transform = sx((1+t)/(1+steps));
       shots.forEach((shot,i) => {
         const offset = clamp((t-i+1)/2)*10-5;
-        if (shot.last === offset) return;
+        const near = Math.abs(t-i) < 1.4;
+        if (nativeScroll && shot.near !== near) {
+          for (const node of shot.items) node.classList.toggle("in-view",near);
+          shot.near = near;
+          shot.last = undefined;
+        }
+        if ((nativeScroll && near) || (shot.last === offset && shot.near === near)) return;
         shot.last = offset;
-        const transform = tx(offset);
+        shot.near = near;
+        const transform = near ? tx(offset) : "translateX("+offset+"%)";
         for (const node of shot.items) node.style.transform = transform;
       });
       labels.forEach((label,i) => {
@@ -534,6 +505,7 @@
       const t = Math.max(0,p);
       const index = clamp(Math.floor(t+.65),range);
       choose(index);
+      if (nativeScroll) return;
       bar.style.transform = sx(t/range);
       layers.forEach((layer,i) => {
         if (quiet) {
@@ -559,6 +531,12 @@
     function draw(y) {
       if (lastPosition === y && !quiet) return;
       lastPosition = y;
+      if (nativeScroll) {
+        // Warm the next scene before entry and release distant composited layers.
+        activate(hero,y <= heroTop+heroTravel+viewport*1.6);
+        activate(reels,y >= reelTop-2*viewport && y <= endTop+viewport);
+        activate(curtain,y >= curtainTop-2*viewport && y <= curtainEnd+viewport);
+      }
       drawOpening(y);
       for (const scene of backgrounds) {
         if (!scene.boxes) continue;
@@ -591,7 +569,6 @@
     // Scroll is already delivered at a rendering opportunity. Do not start a
     // second clock, tween between positions, or keep drawing after a stop.
     function onScroll() {
-      scrollEpoch++;
       if (!home.hasAttribute("inert")) draw(window.scrollY);
     }
     function settle() {

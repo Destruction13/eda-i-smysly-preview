@@ -11,9 +11,14 @@
   const link = section.querySelector(".lettering__link");
   const context = gsap.matchMedia();
 
-  function watch(target, play, reset) {
+  function watch(target, play, reset, finish) {
     let entered = false;
     const enter = new IntersectionObserver(([entry])=>{
+      if (window.StandMobile?.active && entry.boundingClientRect.bottom <= 0) {
+        entered=true;
+        finish();
+        return;
+      }
       if (!entered && (entry.isIntersecting || entry.boundingClientRect.top < 0)) {entered=true;play();}
     },{rootMargin:"0px 0px -100px 0px"});
     const leave = new IntersectionObserver(([entry])=>{
@@ -52,10 +57,12 @@
     }});
     const button=gsap.fromTo(link,{opacity:0,y:24},{opacity:1,y:0,duration:.9,delay:.35,ease:"power3.out",paused:true});
     const stops=[
-      watch(script,()=>calligraphy.restart(true),()=>calligraphy.pause(0)),
-      watch(serif,()=>{active=true;serifTimeline?.restart(true);},()=>{active=false;serifTimeline?.pause(0);}),
-      watch(copy,()=>{copyActive=true;copyTimeline?.restart(true);},()=>{copyActive=false;copyTimeline?.pause(0);}),
-      watch(link,()=>button.restart(true),()=>button.pause(0)),
+      watch(script,()=>calligraphy.restart(true),()=>calligraphy.pause(0),()=>calligraphy.pause().progress(1)),
+      watch(serif,()=>{active=true;serifTimeline?.restart(true);},()=>{active=false;serifTimeline?.pause(0);},
+        ()=>{active=true;serifTimeline?.pause().progress(1);}),
+      watch(copy,()=>{copyActive=true;copyTimeline?.restart(true);},()=>{copyActive=false;copyTimeline?.pause(0);},
+        ()=>{copyActive=true;copyTimeline?.pause().progress(1);}),
+      watch(link,()=>button.restart(true),()=>button.pause(0),()=>button.pause().progress(1)),
     ];
     return ()=>{stops.forEach(stop=>stop());splitTitle.revert();splitCopy.revert();};
   });
