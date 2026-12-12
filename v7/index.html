@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ru" data-phase="idle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Премиальный кейтеринг в Перми — Еда и смыслы</title>
+<meta name="description" content="Еда и смыслы — выездной кейтеринг в Перми. Банкеты, фуршеты, свадьбы и корпоративы на площадке заказчика.">
+<meta name="robots" content="noindex">
+<script>
+// Select the first-paint state before styles arrive. No script means a usable static hero.
+const edaOpening = (() => {
+  const root = document.documentElement;
+  if (location.hash || history.state?.y > 0 ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  let mode = 'first';
+  try {
+    if (sessionStorage.getItem('eda-opened') === '1') mode = 'quick';
+    sessionStorage.setItem('eda-opened','1');
+  } catch {}
+  root.dataset.heroIntro = mode;
+  const controller = new AbortController();
+  const options = {capture:true, passive:true, signal:controller.signal};
+  const finish = () => controller.abort();
+  const timeout = setTimeout(finish, 9000);
+  controller.signal.addEventListener('abort', () => {
+    clearTimeout(timeout);
+    delete root.dataset.heroIntro;
+  }, {once:true});
+  for (const type of ['pointerdown','touchstart','keydown','wheel','pagehide','popstate','hashchange']) {
+    window.addEventListener(type, finish, options);
+  }
+  window.addEventListener('scroll', () => { if (scrollY > 0) finish(); }, options);
+  return {mode, finish, signal:controller.signal};
+})();
+</script>
+<link rel="preload" href="page-layout.js" as="script" fetchpriority="high">
+<link rel="preload" href="company-media/display/gallery-01.jpg" as="image" media="(max-width:767.98px)">
+<link rel="preload" href="company-media/retina/gallery-10.webp" as="image" type="image/webp" media="(max-width:767.98px)">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="01-hero.css">
+<link rel="stylesheet" href="06-day.css">
+<link rel="stylesheet" href="07-night.css">
+<style>
+/* 02-naezd */
+.sheet{--sheet-gutter:clamp(20px,2.08225vw,40px);min-height:110svh;margin-top:-100svh;position:relative;z-index:2;background:var(--cream);padding:calc(6 * var(--sheet-gutter)) var(--sheet-gutter) 0}
+.sheet__type{text-align:center;width:100%}
+.sheet__eyebrow{height:23px;font-size:11px;font-weight:600;line-height:15px;letter-spacing:.88px;text-transform:uppercase}
+.sheet__heading{margin-top:calc(2 * var(--sheet-gutter));height:85px;font-size:50px;line-height:50px;letter-spacing:1px}
+@media(max-width:767.98px){.sheet__heading{font-size:28px;line-height:28px;height:48px}}
+
+/* 03-bukvy */
+:root { --scene-space:clamp(20px,2.08333vw,40px); --scene-unit:calc(100vw / 1440); }
+
+.pass { height:calc(1027.61 * var(--scene-unit)); position:relative; }
+.pass__context { position:absolute; inset:calc(6 * var(--scene-space)) var(--scene-space) auto; text-align:center; }
+.pass__context p { height:23px; font-size:11px; font-weight:600; line-height:15px; letter-spacing:.88px; text-transform:uppercase; }
+.pass__context h2 { margin-top:60px; font-size:50px; line-height:50px; letter-spacing:1px; }
+.facade-zone, .scene { position:absolute; inset:0; }
+.scene__crop {
+  position:absolute; top:calc(467.625 * var(--scene-unit)); left:50%; width:58.333vw; aspect-ratio:3/2;
+  margin-left:-29.1665vw; overflow:hidden; transform-origin:50% 50%;
+}
+.scene__photo { position:absolute; inset:0; transform-origin:50% 50%; --media:#634234; }
+.note {
+  position:absolute; display:grid; grid-template-rows:auto 1fr; gap:8px;
+  min-height:calc(139.5 * var(--scene-unit)); z-index:1;
+}
+.note--left { left:calc(62.85 * var(--scene-unit)); top:calc(846.13 * var(--scene-unit)); width:calc(197.16 * var(--scene-unit)); text-align:right; }
+.note--right { left:calc(1180 * var(--scene-unit)); top:calc(509.61 * var(--scene-unit)); width:calc(210 * var(--scene-unit)); }
+.note small { font-size:11px; font-weight:600; line-height:15px; letter-spacing:.88px; text-transform:uppercase; }
+.note .display { font-size:clamp(17px,1.35vw,26px); line-height:1.25; letter-spacing:.02em; }
+.quote { margin-top:calc(8 * var(--scene-space)); position:relative; isolation:isolate; min-height:120vw; background:var(--cream); }
+.quote__group { position:relative; width:66.6667vw; height:27.5vw; padding-left:var(--scene-space); z-index:2; }
+.quote h2 { font-size:5.55556vw; line-height:5.90278vw; letter-spacing:.02em; }
+.quote__line { display:block; position:relative; top:-1.04167vw; }
+.quote__word, .quote__glyph { display:inline-block; }
+.quote__word { white-space:nowrap; }
+.quote__glyph { position:relative; }
+.quote__accent {
+  position:absolute; top:26.1111vw; width:50vw; left:1.53vw; text-align:right;
+  font-size:6.94444vw; line-height:1; white-space:nowrap; color:#665f58;
+}
+[data-quote-accent] { display:inline-block; transform-origin:0 75%; }
+.quote__collage { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end; margin-top:-13.88889vw; }
+.quote__frame { position:relative; overflow:hidden; }
+.quote__frame .media { position:absolute; inset:0 0 auto; height:calc(100% * (1 + var(--overscan))); }
+.quote__photo { grid-area:1/7/auto/span 6; aspect-ratio:540/585; --overscan:.15384615; --media:#755442; }
+.quote__thumb { grid-area:1/1/auto/span 3; left:var(--scene-space); aspect-ratio:540/605; --overscan:.14876033; --media:#3b3028; }
+@media (max-width:767.98px) {
+  .pass { height:136.73svh; }
+  .pass__context h2 { margin-top:40px; font-size:28px; line-height:28px; }
+  .facade-zone { inset:36.85svh 0 auto; height:200svh; }
+  .scene { position:sticky; top:0; height:100lvh; }
+  .scene__crop { inset:0; width:100%; height:100lvh; margin:0; aspect-ratio:auto; }
+  .scene__photo {
+    --facade-width:max(150lvh,100vw);
+    inset:0 auto 0 calc(50vw - .56 * var(--facade-width));
+    width:var(--facade-width); transform-origin:0 0;
+    transform:translateX(calc(.56 * var(--facade-width) - 50vw)) scale(tan(atan2(100vw,var(--facade-width))));
+    transition:transform 1s ease-out;
+  }
+  .facade-zone[data-grown] .scene__photo { transform:none; }
+  .note { display:none; }
+  .quote { margin-top:0; min-height:110svh; z-index:2; }
+  .quote__group { width:100%; height:233px; padding:31px var(--scene-space) 0; }
+  .quote h2 { font-size:36px; line-height:40.5px; }
+  .quote__line { top:0; }
+  .quote__accent { top:216px; left:var(--scene-space); width:75vw; text-align:left; font-size:60px; }
+  .quote__collage { margin-top:0; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:10px; }
+  .quote__photo, .quote__thumb { grid-area:auto / 2 / auto / span 3; left:0; }
+  .quote__photo { aspect-ratio:540/675; }
+  .quote__thumb { aspect-ratio:540/695; }
+}
+@supports (animation-timeline:view()) {
+  @media (max-width:767.98px) and (prefers-reduced-motion:no-preference) {
+    .facade-zone { view-timeline:--facade; }
+    .scene__photo {
+      transition:none; animation:facade-uncover both cubic-bezier(.45,0,.55,1);
+      animation-timeline:--facade; animation-range:entry 61.111%;
+    }
+    @keyframes facade-uncover { to { transform:none; } }
+  }
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce) {
+  .scene__photo { transform:none; transition:none; }
+}
+
+/* 04-explore */
+.explore-prelude { height:calc(100svh + 3.55px); position:relative; overflow:clip; }
+.explore-prelude .media { position:absolute; bottom:calc(5 * clamp(20px,2.08333vw,40px)); }
+.explore-prelude__right { width:50vw; right:0; aspect-ratio:540/585; --media:#755442; }
+.explore-prelude__left { width:25vw; left:clamp(20px,2.08333vw,40px); aspect-ratio:540/605; --media:#3b3028; }
+.explore-zone { position:relative; height:70svh; }
+.explore-zone__dome {
+  position:absolute; top:0; left:-20%; width:140%; height:calc(100% + 1px);
+  fill:var(--dark); overflow:visible; transform-origin:50% 75%;
+  transform:scaleY(var(--dome-height,.5));
+}
+.explore {
+  --u:16px; --explore-margin:var(--u); --arch-radii:100vmax 100vmax 8px 8px;
+  position:relative; display:flow-root; z-index:3; isolation:isolate; background:var(--dark);
+}
+.explore__title {
+  position:absolute; inset:auto 0 100%; height:70svh; z-index:1; pointer-events:none; color:var(--cream);
+}
+.explore__glyph {
+  font:400 min(8.4vw,16svh)/1 Italiana,Literata,Georgia,serif; text-box:cap alphabetic;
+  position:absolute; top:0; left:0; white-space:pre; opacity:0;
+}
+.explore__wall { position:absolute; inset:-17.5svh 0 0; z-index:0; contain:layout paint; }
+.explore__wall::before {
+  content:""; position:absolute; inset:0 0 auto; height:20vh;
+  background:linear-gradient(to bottom,var(--dark),transparent); z-index:1; pointer-events:none;
+}
+.explore__light-anchor { position:sticky; top:0; height:0; display:flex; pointer-events:none; }
+.explore__lamp { flex:none; position:relative; width:100%; height:100vh; display:none; }
+.explore__lamp[data-fallback-active] { display:block; }
+.explore__light {
+  position:absolute; inset:0; opacity:.9;
+  background:linear-gradient(180deg,#403024,#3a261c 50%,#403024) 0 0 / 1228.8px 1228.8px repeat;
+  mask-image:radial-gradient(circle 30vh at var(--light-x,-50%) var(--light-y,-50%),#000 0,#00000059 40%,transparent 100%);
+}
+.explore__wrap { position:relative; padding-inline:var(--explore-margin); margin-top:-20svh; }
+.explore__rise { --p:var(--progress,1); --arch-start:.86; }
+.explore__grid { position:relative; display:grid; aspect-ratio:5/6; width:min(92%,600px); margin-inline:auto; }
+.explore__arch {
+  position:relative; margin:0; overflow:hidden; border-radius:var(--arch-radii);
+  transform-origin:50% 100%; transform:scale(calc(var(--arch-start) + (1 - var(--arch-start))*var(--p)));
+}
+.explore__zoom {
+  position:absolute; inset:0; transform-origin:50% 100%;
+  transform:scale(calc(1.12 - .12*var(--p))); --media:#6a4934;
+}
+@media(min-width:1024px) { .explore { --explore-margin:calc(2 * var(--u)); } }
+@media(min-width:1024px) and (min-height:512px) { .explore { --u:20px; } }
+@media(min-width:1600px) and (min-height:800px) { .explore { --u:22px; } }
+@media(min-width:1920px) and (min-height:960px) { .explore { --u:24px; } }
+@media(min-width:2560px) and (min-height:1280px) { .explore { --u:28px; } }
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference) {
+ .explore__wrap { margin-top:-38svh; }
+ .explore__rise { --arch-start:.78; }
+ .explore__grid { place-items:end center; width:auto; aspect-ratio:auto; container-type:inline-size; }
+ .explore__arch { width:min(54cqw,111vh); height:74vh; }
+}
+@media(min-width:1024px) and (prefers-reduced-motion:reduce) {
+ .explore__grid { aspect-ratio:46/52; width:min(46vw,660px); }
+}
+@media(max-width:767.98px) {
+ .explore-zone,.explore__title { height:48svh; }
+ .explore-zone__dome { left:-60%; width:220%; }
+ .explore__glyph { font-size:10vw; }
+ .explore__wall { top:-12svh; }
+ .explore-prelude .media { right:0; left:auto; width:75vw; bottom:80px; }
+ .explore-prelude__right { bottom:calc(90px + 75vw * 695 / 540) !important; aspect-ratio:540/675; }
+ .explore-prelude__left { aspect-ratio:540/695; }
+}
+
+/* 05-formaty */
+.formats-prelude{height:87.55px}
+.formats{--cr:16px;--row-height:80svh;padding-block:calc(var(--cr)*5);position:relative;z-index:1}
+#formats-title,.format-name{
+ font-family:"Asap Condensed","Roboto Condensed",sans-serif;font-weight:500;
+ letter-spacing:normal;text-transform:uppercase;text-align:center;
+}
+#formats-title{margin-bottom:calc(var(--cr)*5);padding-inline:var(--cr);font-size:calc(var(--cr)*3);line-height:1}
+.formats__rows{position:relative;display:flex;flex-direction:column;gap:calc(var(--cr)*2)}
+.formats__columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--cr);padding-inline:var(--cr)}
+.formats__tile{position:relative;overflow:hidden;background:var(--dark)}
+.formats__tile--left{grid-column:1/-1;aspect-ratio:3/4}
+.formats__tile .media{position:absolute;inset:0}
+.formats__tile--right{display:none}
+.formats__mobile{grid-column:1/-1;display:grid;gap:12px;padding:8px 0}
+.formats__overlay{display:none}
+.detail-photo{width:min(210px,60vw);height:110px;margin:12px auto}
+.photos{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px}
+.photos>div{height:min(64vw,540px)}
+.photos>div+div{--media:#354634}
+@media(min-width:768px){
+ .formats{--cr:calc(100vw / 768 * 9.5)}
+ #formats-title,.format-name{font-size:calc(var(--cr)*4.5)}
+ .formats__rows{gap:var(--cr)}
+ .formats__row{min-height:var(--row-height)}
+ .formats__columns{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .formats__tile--left{grid-column:1/span 4;aspect-ratio:auto}
+ .formats__tile--right{grid-column:9/span 4;display:block}
+ .formats__tile--right .media{inset:-10vh 0 auto;height:calc(100% + 20vh)}
+ .formats__mobile{display:none}
+ .formats__overlay{display:block;position:absolute;inset:0;pointer-events:none;z-index:2}
+ .formats__pin,.formats__pin-grid{height:var(--row-height)}
+ .formats__focus{grid-column:5/span 4;position:relative;display:grid;place-items:center;min-width:0;padding-inline:var(--cr);text-align:center}
+ .name-stack{width:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+ .format-name{width:max-content;white-space:nowrap;grid-area:1/1;align-self:center;line-height:.95;transform:scaleX(var(--name-scale,1))}
+ .format-name + .format-name{visibility:hidden}
+ .format-name .name-line-mask{margin-block:-.08em;padding-block:.08em}
+ .format-actions{position:absolute;top:calc(50% + 58px);width:100%;pointer-events:auto;display:grid;justify-items:center;gap:10px}
+ .format-actions details{max-width:100%}
+ .formats__focus:focus-within,.formats__focus:hover{color:#762f24}
+}
+@media(min-width:1000px){.formats{--cr:calc(100vw / 1000 * 11)}}
+@media(min-width:1920px){.formats{--cr:calc(100vw / 1920 * 16)}}
+@media(max-width:767px){.photos{grid-template-columns:1fr}}
+
+/* 08-nadpis */
+.lettering-lead{height:969.05px;--media:#342721}
+.lettering{--gutter:clamp(20px,2.08225vw,40px);padding:calc(4 * var(--gutter)) var(--gutter) clamp(56px,6.25vw,120px);text-align:center;display:grid;justify-items:center;overflow-x:clip}
+.lettering__pair{width:100%;display:flex;flex-direction:column;align-items:center;font-weight:400}
+.lettering__script{position:relative;z-index:1;font-size:100px;line-height:1;color:var(--gold);margin-bottom:-.32em}
+.lettering__script span{display:inline-block}
+.lettering__serif{line-height:85px;font-size:80px;text-wrap:balance;letter-spacing:1.6px}
+.lettering__lede{margin-top:clamp(24px,2.2vw,40px);font-size:15px;line-height:23.25px;color:#c5b8ab}
+.lettering__link{margin-top:clamp(24px,2.2vw,36px);font-size:15px;line-height:24px}
+@media(max-width:767.98px){
+ .lettering{padding-block:104px 64px}
+ .lettering__script{font-size:60px}
+ .lettering__serif{font-size:36px;line-height:40.5px;letter-spacing:.72px;max-width:320px}
+}
+
+</style>
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="page-layout.css">
+<link rel="stylesheet" href="service.css">
+<link rel="stylesheet" href="pilot.css">
+<link rel="stylesheet" href="mobile.css">
+<script src="page-layout.js" defer fetchpriority="high"></script>
+<script src="vendor/gsap-3.15.0/gsap.min.js" defer></script>
+<script src="vendor/gsap-3.15.0/ScrollTrigger.min.js" defer></script>
+<script src="vendor/gsap-3.15.0/SplitText.min.js" defer></script>
+<script src="vendor/gsap-3.15.0/CustomEase.min.js" defer></script>
+<script src="scroll.js" defer></script>
+<script src="01-hero.js" defer></script>
+<script src="02-naezd.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="03-bukvy.js" defer></script>
+<script src="04-explore.js" defer></script>
+<script src="05-formaty.js" defer></script>
+<script src="06-day.js" defer></script>
+<script src="08-nadpis.js" defer></script>
+<script src="curtain.js" defer></script>
+<script src="outro.js" defer></script>
+<script src="routes.js" defer></script>
+</head>
+<body>
+<div id="page" tabindex="-1">
+<main id="home" class="stand-page">
+<section class="hero-live" id="hero" aria-label="Еда и смыслы">
+  <div class="hero-live__pin">
+    <div class="hero-live__stage">
+      <nav class="hero-shortcuts" aria-label="Быстрый переход">
+        <a href="#formats">Форматы</a>
+        <a href="#contact">Связаться</a>
+      </nav>
+      <div class="hero-live__media"><div class="hero-live__zoom media" aria-hidden="true">ВИДЕО</div></div>
+      <div class="hero-live__loader" aria-hidden="true">
+        <div class="hero-live__veil"></div>
+        <svg width="0" height="0" aria-hidden="true" focusable="false">
+          <defs><clipPath id="hero-mark-parts" clipPathUnits="objectBoundingBox">
+            <rect/><rect/><rect/><rect/>
+          </clipPath></defs>
+        </svg>
+        <div class="hero-live__meter"><span>0</span><i></i></div>
+      </div>
+      <div class="hero-live__content">
+        <h1 class="hero-live__lockup" aria-label="Еда и смыслы — Премиальный кейтеринг">
+          <span class="hero-live__mark" data-logo-slot aria-hidden="true"><img class="company-logo" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span>
+          <span class="hero-live__word" aria-hidden="true"><span class="hero-live__name">Еда и смыслы</span></span>
+          <span class="hero-live__sub" aria-hidden="true"><span class="hero-live__subtext">Премиальный кейтеринг</span></span>
+        </h1>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sheet" id="intro" aria-label="Светлый наезд">
+  <header class="sheet__type">
+    <p class="sheet__eyebrow">Кейтеринг в Перми</p>
+    <h2 class="display sheet__heading">НА ВАШЕЙ<br>ПЛОЩАДКЕ</h2>
+  </header>
+<section class="pass" id="letters" aria-label="Боковые подписи">
+  <div class="facade-zone">
+    <div class="scene">
+      <div class="scene__crop"><div class="scene__photo media" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></div></div>
+      <aside class="note note--left"><small data-note>Форматы</small><p class="display"><span data-note>БАНКЕТЫ</span><br><span data-note>ФУРШЕТЫ</span><br><span data-note>КОРПОРАТИВЫ</span></p></aside>
+      <aside class="note note--right"><small data-note>Еда и смыслы</small><p class="display"><span data-note>ПРЕМИАЛЬНЫЙ</span><br><span data-note>КЕЙТЕРИНГ</span></p></aside>
+    </div>
+  </div>
+</section>
+<section class="quote" aria-label="Заголовок">
+  <div class="quote__group" data-reveal-group>
+    <h2 class="display">
+      <span class="quote__line">АВТОРСКОЕ</span>
+      <span class="quote__line">МЕНЮ,</span>
+      <span class="quote__line">СЕРВИРОВКА</span>
+      <span class="quote__line">И КОМАНДА</span>
+      <span class="quote__line">ДЛЯ СОБЫТИЯ</span>
+    </h2>
+    <div class="quote__accent"><span class="script" data-quote-accent>Еда и смыслы</span></div>
+  </div>
+  <div class="quote__collage" aria-hidden="true">
+    <div class="quote__frame quote__photo"><div class="media"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="lazy" decoding="async"></div></div>
+    <div class="quote__frame quote__thumb"><div class="media"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div>
+  </div>
+</section>
+</section>
+<div class="explore-zone" aria-hidden="true">
+  <svg class="explore-zone__dome" viewBox="0 0 1 1" preserveAspectRatio="none">
+    <path d="M0 1.6 V.75 Q.5 -.75 1 .75 V1.6 Z"/>
+  </svg>
+</div>
+<section class="explore" id="explore" aria-labelledby="explore-title">
+  <h2 class="sr-only" id="explore-title">Ваша площадка</h2>
+  <div class="explore__title" aria-hidden="true"></div>
+  <div class="explore__wall" aria-hidden="true">
+    <div class="explore__light-anchor"><div class="explore__lamp"><div class="explore__light"></div></div></div>
+  </div>
+  <div class="explore__wrap">
+    <div class="explore__rise">
+      <div class="explore__grid">
+        <figure class="explore__arch"><div class="media explore__zoom" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="eager" decoding="sync"></div></figure>
+      </div>
+    </div>
+  </div>
+  <a class="explore-shortcut" href="#formats">Смотреть форматы <span aria-hidden="true">↓</span></a>
+</section>
+<section class="formats" id="formats" aria-labelledby="formats-title">
+ <h2 id="formats-title">Форматы</h2>
+ <div class="formats__rows">
+  <div class="formats__overlay">
+   <div class="formats__pin">
+    <div class="formats__pin-grid formats__columns">
+     <div class="formats__focus">
+      <h3 class="sr-only format-name-accessible">Банкеты</h3>
+      <div class="name-stack" aria-hidden="true"><p class="format-name">Банкеты</p><p class="format-name">Фуршеты</p><p class="format-name">Корпоративы</p></div>
+      <div class="format-actions">
+       <details class="format-details"><summary>О формате</summary><p class="format-detail-summary">Авторское меню, сервировка и менеджер для свадеб и юбилеев.</p></details>
+       <a class="format-link" href="#bankety">Перейти на страницу</a>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <article class="formats__row formats__columns" data-row data-title="Банкеты" data-url="#bankety">
+    <div class="formats__gallery">
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#694633" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#374938" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="eager" decoding="async"></div></div>
+    </div>
+    <div class="formats__mobile"><h3>Банкеты</h3><p class="format-summary">Авторское меню, сервировка и менеджер для свадеб и юбилеев.</p><a href="#bankety" aria-label="Перейти на страницу — Банкеты">Подробнее <span aria-hidden="true">→</span></a></div>
+  </article>
+  <article class="formats__row formats__columns" data-row data-title="Фуршеты" data-url="#furshety">
+    <div class="formats__gallery">
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#79493e" aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#533a2f" data-parallax aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="eager" decoding="async"></div></div>
+    </div>
+    <div class="formats__mobile"><h3>Фуршеты</h3><p class="format-summary">Фуршетная линия или набор закусок с сервировкой и обслуживанием.</p><a href="#furshety" aria-label="Перейти на страницу — Фуршеты">Подробнее <span aria-hidden="true">→</span></a></div>
+  </article>
+  <article class="formats__row formats__columns" data-row data-title="Корпоративы" data-url="#korporativy">
+    <div class="formats__gallery">
+    <div class="formats__tile formats__tile--left"><div class="media" style="--media:#354634" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-01.jpg" alt="" loading="eager" decoding="async"></div></div>
+    <div class="formats__tile formats__tile--right"><div class="media" style="--media:#714939" data-parallax aria-hidden="true"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="eager" decoding="async"></picture></div></div>
+    </div>
+    <div class="formats__mobile"><h3>Корпоративы</h3><p class="format-summary">Подбираем меню и подачу под формат события и согласуем работу команды.</p><a href="#korporativy" aria-label="Перейти на страницу — Корпоративы">Подробнее <span aria-hidden="true">→</span></a></div>
+  </article>
+ </div>
+</section>
+
+<section class="photos" aria-labelledby="photos-title">
+  <h2 class="display" id="photos-title">Фотографии</h2>
+  <div class="photos__grid">
+    <div class="media photos__wide"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="Закуски на фуршетной линии" loading="eager" decoding="async"></div>
+    <div class="media photos__detail"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="Сервированный стол с красными свечами" loading="eager" decoding="async"></div>
+  </div>
+</section>
+<section class="screen-day" id="day" aria-label="Горизонтальный проход и Night">
+  <div class="day-curtain"><div class="day-curtain__pin"><div class="day-curtain__layer"><div class="media day-curtain__photo" aria-hidden="true"><img class="company-photo" src="company-media/display/gallery-01.jpg" alt="" loading="lazy" decoding="async"></div></div></div></div>
+  <div class="day-expansive"><div class="day-slider"><div class="day-sticky"><div class="day-track">
+<article class="day-panel day-intro" data-day-intro>
+  <div class="day-card">
+    <h2 class="day-card__heading display" aria-label="Событие"><span class="day-card__arc" aria-hidden="true"><span>С</span><span>О</span><span>Б</span><span>Ы</span><span>Т</span><span>И</span><span>Е</span></span></h2>
+    <div class="day-card__media">
+      <div class="day-card__video media" aria-hidden="true"><span>ВИДЕО</span><img class="day-card__poster" src="company-media/display/about.jpg" alt="" loading="eager" decoding="async"></div>
+      <div class="day-card__pair" aria-hidden="true"><span class="script" data-card-fade>Еда и</span><span class="display" data-card-fade>СМЫСЛЫ</span></div>
+    </div>
+    <p class="day-card__text">Премиальный кейтеринг</p>
+  </div>
+</article>
+
+<div class="day-reels is-tracking">
+  <div class="day-reels__pin">
+    <div class="day-reels__heading" aria-hidden="true">
+      <span class="display">Кадры</span>
+      <span class="day-reels__counter"><span data-frame-index>01</span> / 08</span>
+      <span class="day-reels__line"><span></span></span>
+    </div>
+    <div class="day-reels__track">
+<div class="day-stories">
+  <h2 class="day-stories__title display" id="day-stories-title">Кадры</h2>
+  <div class="day-stories__rail" id="day-media" aria-labelledby="day-stories-title">
+<article class="day-panel day-full" style="--ar:.857;--ar-mobile:4 / 5"><div class="day-shot day-shot--fill" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/about.jpg" alt="" loading="lazy" decoding="async"></div></div></article>
+<article class="day-panel day-breakfast"><div class="day-breakfast__content"><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">МЕНЮ</span></h2><div class="day-shot day-shot--breakfast" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="lazy" decoding="async"></div></div></div></article>
+<article class="day-panel day-full" style="--ar:1.3;--ar-mobile:3 / 2"><div class="day-shot day-shot--fill" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div></article>
+<article class="day-panel day-collage"><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">ПОДАЧА</span></h2><div class="day-shot day-collage__a" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot day-collage__b" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot day-collage__c" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="lazy" decoding="async"></div></div></article>
+<article class="day-panel day-afternoon"><div class="day-shot day-afternoon__a" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot day-afternoon__b" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="lazy" decoding="async"></div></div><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">СЕРВИС</span></h2></article>
+<article class="day-panel day-full" style="--ar:.78;--ar-mobile:4 / 5"><div class="day-shot day-shot--fill" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/about.jpg" alt="" loading="lazy" decoding="async"></div></div></article>
+<article class="day-panel day-bar"><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">НАПИТКИ</span></h2><div class="day-bar__media"><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div><div class="day-shot " aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/gallery-04.jpg" alt="" loading="lazy" decoding="async"></div></div></div></article>
+<article class="day-panel day-evening"><div class="day-shot day-shot--fill" aria-hidden="true"><div class="media day-shot__inner"><img class="company-photo" src="company-media/display/about.jpg" alt="" loading="lazy" decoding="async"></div></div><h2 class="day-pair "><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">СЕРВИРОВКА</span></h2></article>
+  </div>
+</div>
+<article class="day-panel day-night" id="night">
+  <div class="day-night__text"><h2 class="day-pair"><span class="script" data-reveal="script">Кадр</span><span class="display" data-reveal="title">ВЕЧЕР</span></h2></div>
+  <div class="day-night__frame" id="night-media" data-night-frame role="region" aria-label="Фотографии сервировки">
+    <div class="day-night__column" data-night-column>
+      <div class="media day-night__shot"><img class="company-photo" src="company-media/display/gallery-01.jpg" alt="" loading="lazy" decoding="async"></div>
+      <div class="media day-night__shot"><img class="company-photo" src="company-media/display/gallery-02.jpg" alt="" loading="lazy" decoding="async"></div>
+      <div class="media day-night__shot"><img class="company-photo" src="company-media/display/gallery-03.jpg" alt="" loading="lazy" decoding="async"></div>
+    </div>
+  </div>
+</article>
+    </div>
+  </div>
+</div>
+<article class="day-panel day-end">
+  <div class="day-shot day-shot--fill" data-night-last aria-hidden="true"><div class="day-shot__inner"><div class="media day-end__sink" data-night-sink><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="lazy" decoding="async"></picture></div></div></div>
+  <div class="day-end__shade" aria-hidden="true"></div>
+  <h2 class="day-end__logo"><img class="company-logo" src="company-media/logo-mark.png" alt="Еда и смыслы" width="1921" height="1081" loading="eager" decoding="sync"></h2>
+  <h2 class="day-pair day-end__pair"><span class="display" data-reveal="title">ЕДА И</span><span class="script" data-reveal="script">смыслы</span></h2>
+  <div class="day-end__foot"><span data-reveal="fade"><a class="night__cta" href="#contact-details">Записаться <span aria-hidden="true">→</span></a></span></div>
+</article>
+  </div></div></div></div>
+</section>
+<section class="lettering" id="lettering">
+  <h2 class="lettering__pair">
+    <span class="script lettering__script"><span>Выездной</span></span>
+    <span class="display lettering__serif">КЕЙТЕРИНГ</span>
+  </h2>
+  <p class="lettering__lede">Согласуем меню, подачу и время работы команды. При необходимости организуем дегустацию.</p>
+  <a class="lettering__link" href="#formats">К форматам</a>
+</section>
+<section class="curtain" id="curtain" aria-label="Форматы">
+  <div class="frame">
+    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="" loading="eager" decoding="async"></picture></div></div></div>
+    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="" loading="eager" decoding="async"></picture></div></div></div>
+    <div class="layer" aria-hidden="true"><div class="layer__drift"><div class="layer__lift media"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="" loading="eager" decoding="async"></picture></div></div></div>
+    <div class="shade"></div>
+    <a class="hit" aria-hidden="true" tabindex="-1" href="#bankety"><span class="sr-only">Подробнее</span></a>
+    <div class="caption">
+      <div class="progress" aria-hidden="true"><span></span></div>
+      <p class="count" aria-hidden="true"><span class="count__active"><i class="is-active">01</i><i>02</i><i>03</i></span> / <span>03</span></p>
+      <div class="titles"><h2 class="is-active">Банкеты</h2><h2 aria-hidden="true">Фуршеты</h2><h2 aria-hidden="true">Корпоративы</h2></div>
+    </div>
+    <div class="format-action"><a href="#bankety">Подробнее <span aria-hidden="true">→</span></a></div>
+    <div class="cursor" aria-hidden="true">Подробнее <span>→</span></div>
+  </div>
+</section>
+<section class="outro" id="contact" aria-label="Еда и смыслы">
+  <div class="outro__zone" aria-hidden="true"><svg class="outro__dome" viewBox="0 0 1 1" preserveAspectRatio="none"><path d="M0 1.6 V.75 Q.5 -.75 1 .75 V1.6 Z"/></svg></div>
+  <div class="outro__inside">
+    <svg class="outro__thread outro__thread--a" viewBox="0 0 1440 1080" preserveAspectRatio="none" aria-hidden="true" fill="none">
+      <defs><linearGradient id="line-a" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#d3a762" stop-opacity="0"/><stop offset=".3" stop-color="#d3a762" stop-opacity=".55"/><stop offset=".62" stop-color="#b8664c" stop-opacity=".45"/><stop offset="1" stop-color="#b8664c" stop-opacity="0"/></linearGradient></defs>
+      <path d="M351 1080 C584 942 789 432 1017 55 C1037 19 1020 -43 973 22 C867 162 915 496 1101 675" stroke="url(#line-a)" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <svg class="outro__thread outro__thread--b" viewBox="0 0 1440 1080" preserveAspectRatio="none" aria-hidden="true" fill="none">
+      <defs><linearGradient id="line-b" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#d3a762" stop-opacity="0"/><stop offset=".3" stop-color="#d3a762" stop-opacity=".5"/><stop offset=".65" stop-color="#b8664c" stop-opacity=".4"/><stop offset="1" stop-color="#b8664c" stop-opacity="0"/></linearGradient></defs>
+      <path d="M891 0 C1462 314 317 609 280 435 C251 379 612 531 988 501 C1200 449 663 723 781 1080" stroke="url(#line-b)" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="outro__mark outro__mark--company" data-logo-slot aria-hidden="true"><span><img class="company-logo" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span><span><img class="company-logo" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span><span><img class="company-logo" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span><span><img class="company-logo" src="company-media/logo-mark.png" alt="" width="1921" height="1081" loading="eager" decoding="async"></span></div>
+    <p class="display outro__copy">Расскажите о вашем событии</p>
+    <div class="outro__link-slot"><a class="outro__cta" href="#contact-details">Связаться</a></div>
+    <address class="outro__channels" id="contact-details">
+      <a href="tel:+79026374463">+7 (902) 637-44-63</a>
+      <a href="https://t.me/olgatzoi">Telegram</a>
+      <a href="https://max.ru/u/f9LHodD0cOIuF2ErkN4YZVo_kuwgI1znlTPQSZcg2lwaeLjdL8e1250ehjM">MAX</a>
+    </address>
+  </div>
+  <nav class="outro__exit site-services" aria-label="Услуги кейтеринга">
+  <a href="#bankety">Банкеты</a>
+  <a href="#furshety">Фуршеты</a>
+  <a href="#korporativy">Корпоративы</a>
+</nav>
+</section>
+</main>
+<div id="service" hidden></div>
+</div>
+<div class="transition-dim" aria-hidden="true"></div>
+<div class="transition-cover" aria-hidden="true"></div>
+<template data-route="bankety" data-title="Банкетный кейтеринг в Перми — Еда и смыслы">
+  <header class="service-header service-wrap">
+    <a class="service-brand display" href="#hero">Еда и смыслы</a>
+    <a class="service-index" href="#formats">Все форматы</a>
+  </header>
+  <main class="service-wrap">
+    <section class="service-intro" aria-labelledby="service-title">
+      <p class="service-kicker">Премиальный кейтеринг</p>
+      <h1 class="display" id="service-title">Банкетный кейтеринг в Перми</h1>
+      <p class="service-lead">Готовим выездные банкеты для свадеб, юбилеев и других торжеств. Подбираем блюда и сервировку под событие и продумываем встречу гостей.</p>
+      <a class="service-cta" href="#contact-details">Связаться <span aria-hidden="true">→</span></a>
+    </section>
+    <figure class="service-photo"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-11.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-11.jpg" alt="Банкетный стол с красными цветами" loading="lazy" decoding="async"></picture></figure>
+    <section class="service-section"><h2 class="display">Что входит</h2><ul><li>Авторское меню и зона встречи гостей.</li><li>Банкетная сервировка на вашей площадке.</li><li>Менеджер, который ведёт подготовку мероприятия.</li><li>Бар и услуги сомелье по запросу.</li></ul></section>
+<section class="service-section"><h2 class="display">Условия</h2><dl><div><dt>Площадки</dt><dd>На площадке заказчика в Перми. Другие выезды обсуждаем заранее.</dd></div></dl></section>
+    <nav class="service-related" aria-labelledby="related-title">
+      <h2 class="display" id="related-title">Другие форматы</h2>
+      <ul>
+        <li><a href="#furshety">Фуршеты <span aria-hidden="true">→</span></a></li>
+<li><a href="#korporativy">Корпоративы <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </main>
+</template>
+<template data-route="furshety" data-title="Кейтеринг для фуршетов в Перми — Еда и смыслы">
+  <header class="service-header service-wrap">
+    <a class="service-brand display" href="#hero">Еда и смыслы</a>
+    <a class="service-index" href="#formats">Все форматы</a>
+  </header>
+  <main class="service-wrap">
+    <section class="service-intro" aria-labelledby="service-title">
+      <p class="service-kicker">Премиальный кейтеринг</p>
+      <h1 class="display" id="service-title">Кейтеринг для фуршетов в Перми</h1>
+      <p class="service-lead">Готовим фуршеты для деловых встреч, презентаций и семейных праздников. Подбираем меню и формат подачи под программу встречи.</p>
+      <a class="service-cta" href="#contact-details">Связаться <span aria-hidden="true">→</span></a>
+    </section>
+    <figure class="service-photo"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-05.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-05.jpg" alt="Закуски на фуршетной линии" loading="lazy" decoding="async"></picture></figure>
+    <section class="service-section"><h2 class="display">Что входит</h2><ul><li>Фуршетная линия или меню в формате сета.</li><li>Сервировка и базовое оформление столов.</li><li>Команда для обслуживания на площадке.</li><li>Согласование времени подачи с организатором.</li></ul></section>
+<section class="service-section"><h2 class="display">Условия</h2><dl><div><dt>Площадки</dt><dd>На площадке заказчика в Перми. Другие выезды обсуждаем заранее.</dd></div></dl></section>
+    <nav class="service-related" aria-labelledby="related-title">
+      <h2 class="display" id="related-title">Другие форматы</h2>
+      <ul>
+        <li><a href="#bankety">Банкеты <span aria-hidden="true">→</span></a></li>
+<li><a href="#korporativy">Корпоративы <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </main>
+</template>
+<template data-route="korporativy" data-title="Кейтеринг на корпоратив в Перми — Еда и смыслы">
+  <header class="service-header service-wrap">
+    <a class="service-brand display" href="#hero">Еда и смыслы</a>
+    <a class="service-index" href="#formats">Все форматы</a>
+  </header>
+  <main class="service-wrap">
+    <section class="service-intro" aria-labelledby="service-title">
+      <p class="service-kicker">Премиальный кейтеринг</p>
+      <h1 class="display" id="service-title">Кейтеринг на корпоратив в Перми</h1>
+      <p class="service-lead">Организуем выездное обслуживание корпоративов на вашей площадке. Обсуждаем программу, предлагаем меню и форму подачи, затем согласуем работу команды и логистику.</p>
+      <a class="service-cta" href="#contact-details">Связаться <span aria-hidden="true">→</span></a>
+    </section>
+    <figure class="service-photo"><picture class="sharp-photo"><source media="(max-width:767.98px)" srcset="company-media/retina/gallery-10.webp" type="image/webp"><img class="company-photo" src="company-media/display/gallery-10.jpg" alt="Бокалы на приветственной стойке" loading="lazy" decoding="async"></picture></figure>
+    <section class="service-section"><h2 class="display">Что входит</h2><ul><li>Меню и подача с учётом программы события.</li><li>Дегустация выбранных блюд по необходимости.</li><li>Координация подготовки площадки и обслуживания гостей.</li></ul></section>
+<section class="service-section"><h2 class="display">Условия</h2><dl><div><dt>Площадки</dt><dd>На площадке заказчика в Перми. Другие выезды обсуждаем заранее.</dd></div></dl></section>
+    <nav class="service-related" aria-labelledby="related-title">
+      <h2 class="display" id="related-title">Другие форматы</h2>
+      <ul>
+        <li><a href="#bankety">Банкеты <span aria-hidden="true">→</span></a></li>
+<li><a href="#furshety">Фуршеты <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </main>
+</template>
+</body>
+</html>
