@@ -232,3 +232,6 @@
 @media (max-width:767.98px) and (max-height:500px) {
   .curtain .still-controls { bottom:16px; }
 }
+@media (max-width:767.98px) and (orientation:portrait) and (prefers-reduced-motion:reduce) {
+  .curtain .still-controls { margin-bottom:18px; }
+}
