@@ -153,8 +153,10 @@
   .is-tracking .day-reels__track, .is-tracking .day-night__column {
     display:flex; flex-wrap:nowrap; height:100%; gap:0; width:100%;
   }
-  /* One uninterrupted eight-frame strip. The evening caption follows
-     the viewport over the final three frames, not a second scroller. */
+  /* Only the photos travel. Keep the six headings in reading order
+     and paint the counter's current caption at the shared pin offset. */
+  .is-tracking .day-reels__pin > .day-pair { pointer-events:none; }
+  .is-tracking .day-reels__pin > .day-pair:not(.is-current) { opacity:0; }
   .is-tracking .day-panel { flex:0 0 100%; }
   .is-tracking .day-panel.day-night { flex-basis:300%; }
   .is-tracking .day-night__text {
@@ -308,7 +310,6 @@
 }
 .hero-live__pin.on-scroll .hero-live__inner { animation-name:hero-pan; }
 .day-reels.on-scroll .day-reels__track { animation-name:frame-travel; }
-.day-reels.on-scroll .day-night__text { animation-name:evening-caption; }
 .day-reels.on-scroll .day-reels__line span { animation-name:frame-progress; }
 .curtain.on-scroll .progress span { animation-name:format-progress; }
 .curtain.on-scroll .layer:first-child { animation-name:exit-photo; }
@@ -322,9 +323,6 @@
 }
 @keyframes frame-travel {
   from { transform:translateX(0); } to { transform:translateX(-700%); }
-}
-@keyframes evening-caption {
-  from { transform:translateX(0); } to { transform:translateX(200%); }
 }
 @keyframes frame-progress {
   from { transform:scaleX(.125); } to { transform:scaleX(1); }

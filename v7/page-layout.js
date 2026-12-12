@@ -88,7 +88,6 @@
     const track = $(".day-reels__track"), night = $(".day-night__column");
     const chapters = all(".day-stories__rail > .day-panel:not(.day-full)");
     const panels = chapters.concat(Array.from(night.children));
-    const nightTitle = $(".day-night__text");
     const steps = panels.length - 1;
     const labelIndex = $("[data-frame-index]"), line = $(".day-reels__line span");
     const end = $(".day-end"), logo = $(".day-end__logo"), sink = $(".day-end__sink");
@@ -116,7 +115,7 @@
       for (const img of images) img.draggable = false;
       cleanup.push(() => images.forEach(img => img.removeAttribute("draggable")));
     }
-    const originals = all(".hero-live__inner, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-night__text, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-reels .script, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
+    const originals = all(".hero-live__inner, .scene__photo, .outro__dome, .outro__mark, .day-card__heading, .day-card, .day-card__arc span, .day-card__video, .day-card__poster, [data-card-fade], .day-card__text, .day-reels__track, .day-reels__line span, .day-reels .day-shot__inner, .day-night__shot img, .day-end__logo, .day-end__sink, .formats__gallery .media, .formats__tile--right, .curtain .layer, .curtain .layer__drift, .curtain .progress span")
       .map(node => [node,node.getAttribute("style")]);
     function listen(target,name,fn) {
       target.addEventListener(name,fn,active);
@@ -146,8 +145,9 @@
       pictures:all("img",panel),
       items:all(i < chapters.length ? ".day-shot__inner" : "img",panel)
     }));
-    const labels = chapters.concat($(".day-night")).slice(1).map(panel => {
-      const letters = split($(".day-pair .display",panel));
+    const labels = quiet ? [] : chapters.concat($(".day-night")).map((panel,index) => {
+      const heading = $(".day-pair",panel);
+      const letters = index ? split($(".display",heading)) : [];
       const middle = (letters.length-1)/2;
       // Opposite letters have identical centre-out timing. Update only the
       // pairs currently moving, leaving the hidden and settled ones alone.
@@ -159,10 +159,10 @@
         };
         pairs[rank].nodes.push(letter);
       });
-      return {script:$(".day-pair .script",panel), pairs};
+      return {heading, index, pairs};
     });
+    let activeLabel;
     const panelOffsets = [];
-    let titleOffset;
     let viewport, width, reelTop, travel, endTop, curtainTop, height, introTop, sectors;
     let currentFrame = -1, currentFormat = -1, lastReel, lastCurtain, lastCard, lastEnd;
     let raf = 0, lastPosition;
@@ -196,7 +196,6 @@
       }
       range(stage,heroTop,heroTop+heroTravel);
       range(track,reelTop,reelTop+travel);
-      range(nightTitle,reelTop+travel*chapters.length/steps,reelTop+travel);
       range(line,reelTop,reelTop+travel);
       shots.forEach(({items},i) => {
         for (const node of items) {
@@ -214,7 +213,7 @@
     }
     if (nativeScroll) cleanup.push(() => {
       for (const node of [hero,reels,curtain]) node.classList.remove("on-scroll");
-      for (const node of [stage,track,nightTitle,line,bar,...layers,...photos]) delete node.dataset.range;
+      for (const node of [stage,track,line,bar,...layers,...photos]) delete node.dataset.range;
       for (const {items} of shots) for (const node of items) {
         node.classList.remove("in-view");
         delete node.dataset.range;
@@ -283,7 +282,6 @@
         day.style.setProperty("--intro-height",introHeight);
       lastCard = lastReel = lastCurtain = lastEnd = undefined;
       shots.forEach(s => { s.last = undefined; });
-      labels.forEach(label => { label.last = undefined; });
       lastHero = lastFacade = lastDome = lastMark = lastPosition = undefined;
       ready = w > 0 && span > 0;
       resizeNeeded = false;
@@ -422,7 +420,14 @@
       if (currentFrame === i) return;
       currentFrame = i;
       labelIndex.firstChild.data = String(i+1).padStart(2,"0");
-      if (reelButtons) reelButtons(i,steps);
+      if (reelButtons) return reelButtons(i,steps);
+      // One caption per counter value, with Evening covering frames 06–08.
+      const next = labels[Math.min(i,chapters.length)];
+      if (next !== activeLabel) {
+        if (activeLabel) activeLabel.heading.classList.remove("is-current");
+        next.heading.classList.add("is-current");
+        activeLabel = next;
+      }
     }
     function drawReels(y) {
       const t = clamp((y-reelTop)*steps/travel,steps);
@@ -430,11 +435,6 @@
       lastReel = t;
       frameNumber(t);
       if (!nativeScroll) track.style.transform = tx(-100*t);
-      const offset = Math.max(0,t-chapters.length);
-      if (!nativeScroll && titleOffset !== offset) {
-        titleOffset = offset;
-        nightTitle.style.transform = tx(100*offset);
-      }
       if (!nativeScroll) line.style.transform = sx((1+t)/(1+steps));
       shots.forEach((shot,i) => {
         const offset = clamp((t-i+1)/2)*10-5;
@@ -450,29 +450,18 @@
         const transform = near ? tx(offset) : "translateX("+offset+"%)";
         for (const node of shot.items) node.style.transform = transform;
       });
-      labels.forEach((label,i) => {
-        const u = clamp((t-i-.25)/.7);
-        if (u === label.last) return;
-        label.last = u;
-        for (const pair of label.pairs) {
-          const value = ease((u*.7-pair.delay)/.4);
-          if (pair.value === value) continue;
-          pair.value = value;
-          const opacity = value.toFixed(3);
-          const transform = value === 0 || value >= 1 ? "" : ty(32*(1-value));
-          for (const letter of pair.nodes) {
-            if (pair.opacity !== opacity) letter.style.opacity = opacity;
-            if (pair.transform !== transform) letter.style.transform = transform;
-          }
-          pair.opacity = opacity;
-          pair.transform = transform;
-        }
-        const mask = u >= 1 ? "none" : "circle(" + (160*ease(u)).toFixed(2) + "% at 0% 80%)";
-        if (label.mask !== mask) {
-          label.script.style.clipPath = mask;
-          label.mask = mask;
-        }
-      });
+      // Preserve the centre-out finish without moving letters or clipping
+      // any part of the word if the viewer stops right at a frame boundary.
+      const u = clamp((t-activeLabel.index+.75)/.7);
+      if (activeLabel.last === u) return;
+      activeLabel.last = u;
+      for (const pair of activeLabel.pairs) {
+        const value = ease((u*.7-pair.delay)/.4);
+        const opacity = String((900+Math.round(100*value))/1000);
+        if (pair.opacity === opacity) continue;
+        for (const letter of pair.nodes) letter.style.opacity = opacity;
+        pair.opacity = opacity;
+      }
     }
     function drawEnd(y) {
       if (quiet) return;
@@ -607,6 +596,15 @@
       curtain.classList.add("is-driven");
       reels.classList.toggle("is-tracking",!quiet);
       reels.classList.toggle("is-snap",quiet);
+      // Use the original headings, outside the track's transform and clips.
+      for (const {heading} of labels) {
+        const parent = heading.parentNode, after = heading.nextSibling;
+        pin.append(heading);
+        cleanup.push(() => {
+          heading.classList.remove("is-current");
+          parent.insertBefore(heading,after);
+        });
+      }
       if (quiet) {
         reelButtons = navigation(pin,"кадр",dir => {
           track.scrollLeft = clamp(currentFrame+dir,steps)*track.clientWidth;
